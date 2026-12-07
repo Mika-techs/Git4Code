@@ -28,7 +28,9 @@ Everything outside `src/extension.js` and the view providers runs without VS Cod
 
 ## Releasing
 
-`main` carries the next version with a `-dev` suffix. Run the **Release** workflow (Actions → Release → Run
-workflow): it tests, packages and tags `v<version>`, moves `main` to the next `-dev` version, and publishes the `.vsix`
-to the VS Code Marketplace, Open VSX and a GitHub release. Both registries trust the workflow (trusted publishing),
-no tokens are stored. Add the changes of a release under `## Unreleased` in `CHANGELOG.md` before running it.
+`main` carries the next version with a `-dev` suffix. Add what changed under `## Unreleased` in `CHANGELOG.md` with
+the change itself. After every push to `main` whose CI run passes, the **Release** workflow starts on its own: if
+`## Unreleased` has entries, it tags `v<version>`, moves `main` to the next `-dev` version and publishes the `.vsix` to
+the VS Code Marketplace, Open VSX and a GitHub release; without entries it does nothing. It can also be started by
+hand (Actions → Release → Run workflow, optionally with the next version). Both registries trust the workflow (trusted
+publishing), no tokens are stored.
