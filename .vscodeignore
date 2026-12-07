@@ -4,3 +4,4 @@ harness/**
 .git/**
 *.vsix
 .github/**
+CLAUDE.md
