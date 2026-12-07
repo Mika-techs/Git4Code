@@ -8,9 +8,9 @@ highlighted in the annotation column. Hover a line's annotation for the commit m
 Revision, Show in Git Log, Show Diff (this file in that commit), Show Commit Changes, Copy Revision Number and
 Options…. Close it from the same menus.
 
-Right-click a line number of an annotated file for **Show Commit in Git Log** and **Show Commit Changes** of that
-line's commit, or press **Ctrl+Alt+Shift+G** for the commit of the cursor line. (VS Code gives extensions no mouse
-events for the annotation column itself, so it cannot be double-clicked.)
+**Alt+click** an annotation to show its commit in the Git Log. The same is in the menu of a line number (**Show Commit
+in Git Log**, **Show Commit Changes**) and on **Ctrl+Alt+Shift+G** for the cursor line. (VS Code drops double-clicks on
+the annotation column before an extension sees them, so Alt+click takes their place.)
 
 Read-only revisions (diff sides, "Open Repository Version") can be annotated too; they are blamed at their
 revision. **Annotate Previous Revision** (hover link, line number menu or command palette, for the line under

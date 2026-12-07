@@ -1276,6 +1276,7 @@ class Annotator {
     constructor(context, view) {
         this.view = view;
         this.docs = new Map(); // uri string -> {repo, rel, rev, ann, result, numbers}; rev null = working copy
+        this.lastSelections = new WeakMap(); // editor -> selections, to find the cursor an Alt+click added
         this.timers = new Map();
         this.highlighted = new WeakMap(); // editor -> hash of the commit under the cursor
         this.type = vscode.window.createTextEditorDecorationType({
@@ -1285,7 +1286,7 @@ class Annotator {
             this.type,
             vscode.window.onDidChangeVisibleTextEditors(() => this.paintAll()),
             vscode.window.onDidChangeActiveTextEditor(() => this.updateContext()),
-            vscode.window.onDidChangeTextEditorSelection(e => this.onSelection(e.textEditor)),
+            vscode.window.onDidChangeTextEditorSelection(e => this.onSelection(e.textEditor, e)),
             vscode.workspace.onDidChangeTextDocument(e => this.onChange(e.document)),
             vscode.workspace.onDidSaveTextDocument(d => this.onChange(d, 0)),
             vscode.workspace.onDidCloseTextDocument(d => this.docs.delete(d.uri.toString())),
@@ -1521,9 +1522,12 @@ class Annotator {
         qp.show();
     }
 
-    onSelection(ed) {
+    onSelection(ed, e) {
         const entry = this.docs.get(ed.document.uri.toString());
         if (!entry) {
+            return;
+        }
+        if (e && this.altClickOnAnnotation(ed, entry, e)) {
             return;
         }
         const a = entry.ann.lines[ed.selection.active.line];
@@ -1533,6 +1537,32 @@ class Annotator {
         }
     }
 
+    /**
+     * Alt+click on the annotation column opens the line's commit in the Git Log. VS Code reports no mouse events for
+     * decorations (and drops double-clicks on them), but Alt+click adds a cursor at the start of the clicked line:
+     * that added cursor is taken back and the commit shown. Returns true when it handled the event.
+     */
+    altClickOnAnnotation(ed, entry, e) {
+        const before = this.lastSelections.get(ed);
+        this.lastSelections.set(ed, e.selections);
+        if (!before || e.kind !== vscode.TextEditorSelectionChangeKind.Mouse || e.selections.length !== before.length + 1) {
+            return false;
+        }
+        const added = e.selections.filter(s => !before.some(b => b.isEqual(s)));
+        if (added.length !== 1 || !added[0].isEmpty || added[0].active.character !== 0) {
+            return false;
+        }
+        const ref = this.lineRef(entry, added[0].active.line);
+        if (!ref) {
+            return false;
+        }
+        const keep = e.selections.filter(s => s !== added[0]);
+        this.lastSelections.set(ed, keep);
+        ed.selections = keep;
+        vscode.commands.executeCommand('git4code.annotateShowInLog', ref);
+        return true;
+    }
+
     paintAll() {
         for (const ed of vscode.window.visibleTextEditors) {
             this.paint(ed);
@@ -1540,6 +1570,9 @@ class Annotator {
     }
 
     paint(ed) {
+        if (!this.lastSelections.has(ed)) {
+            this.lastSelections.set(ed, ed.selections);
+        }
         const entry = this.docs.get(ed.document.uri.toString());
         if (!entry) {
             ed.setDecorations(this.type, []);
