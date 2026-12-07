@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The diff preview can be hidden from a Show Diff Preview toggle in the Git Log toolbar or the ✕ in its header,
+  not only from View Options.
+
 ## 0.5.3 (2026-12-07)
 
 - Update Project (Ctrl+T) and Update on the current branch no longer fail with "Cannot rebase onto multiple

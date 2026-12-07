@@ -8,6 +8,7 @@
         next: '<svg viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4"/></svg>',
         unified: '<svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11"/><path d="M5 6h6M5 10h6"/></svg>',
         open: '<svg viewBox="0 0 16 16"><path d="M9 2.5h4.5V7M13.5 2.5 7.5 8.5M12 9.5v4H2.5V4h4"/></svg>',
+        close: '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
     };
     const OVERSCAN = 30;
 
@@ -73,6 +74,7 @@
   <span class="icon-btn" data-a="next" title="Next Difference (F7)">${ICON.next}</span>
   <span class="icon-btn" data-a="unified" title="Unified Viewer">${ICON.unified}</span>
   <span class="icon-btn" data-a="open" title="Open in Editor (Ctrl+D)">${ICON.open}</span>
+  <span class="icon-btn" data-a="close" title="Hide Diff Preview">${ICON.close}</span>
 </div>
 <div class="dv-note"></div>
 <div class="dv-body"></div>`;
@@ -508,6 +510,9 @@
                         opts.post({ type: 'openDiff', change: st.change });
                     }
                     break;
+                case 'close':
+                    setShown(false);
+                    break;
             }
         }
 
@@ -536,17 +541,27 @@
             new ResizeObserver(() => renderWindows()).observe(body);
         }
 
+        function after() {
+            opts.persist();
+            if (opts.applyLayout) {
+                opts.applyLayout();
+            } else {
+                layout();
+            }
+            if (opts.onChange) {
+                opts.onChange();
+            }
+        }
+
+        /** Shows or hides the preview (the toolbar toggle, the header close button and the View Options menu). */
+        function setShown(show) {
+            ui.showDiffPreview = !!show;
+            after();
+        }
+
         function menuItems() {
-            const after = () => {
-                opts.persist();
-                if (opts.applyLayout) {
-                    opts.applyLayout();
-                } else {
-                    layout();
-                }
-            };
             return [
-                { label: 'Show Diff Preview', checked: ui.showDiffPreview, action: () => { ui.showDiffPreview = !ui.showDiffPreview; after(); } },
+                { label: 'Show Diff Preview', checked: ui.showDiffPreview, action: () => setShown(!ui.showDiffPreview) },
                 { label: 'Diff Preview: Right', checked: ui.previewPos !== 'bottom', enabled: ui.showDiffPreview, action: () => { ui.previewPos = 'right'; after(); } },
                 { label: 'Diff Preview: Bottom', checked: ui.previewPos === 'bottom', enabled: ui.showDiffPreview, action: () => { ui.previewPos = 'bottom'; after(); } },
             ];
@@ -554,7 +569,7 @@
 
         showMessage('Select a file to see its diff');
         st.key = 'none';
-        return { layout, select, onMessage, menuItems, element: pane };
+        return { layout, select, onMessage, menuItems, setShown, isShown: () => !!ui.showDiffPreview, element: pane };
     }
 
     root.DiffPreview = { create };

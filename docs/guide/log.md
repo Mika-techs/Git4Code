@@ -35,7 +35,9 @@ The **Git Log** tab in the bottom panel (Alt+9).
 
 - **Diff preview** (right of the changes, or below the log): the diff of the file selected in the changes tree,
   side-by-side with line numbers, word-level highlights and synchronized scrolling, or unified. Previous/Next
-  Difference (Shift+F7/F7), Open in Editor (Ctrl+D). View options: Show Diff Preview, Diff Preview: Right/Bottom.
+  Difference (Shift+F7/F7), Open in Editor (Ctrl+D). Hide it with the ✕ in its header or the Show Diff Preview
+  toggle in the toolbar (next to Show Changes and Details); View Options also has Show Diff Preview and
+  Diff Preview: Right/Bottom.
 
 ## Selecting commits
 

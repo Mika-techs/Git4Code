@@ -27,6 +27,7 @@
         collapse: '<svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></svg>',
         panelLeft: '<svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11"/><path d="M6 2.5v11"/></svg>',
         panelRight: '<svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11"/><path d="M10 2.5v11"/></svg>',
+        diffPreview: '<svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11"/><path d="M8 2.5v11M3.5 5.5h3M3.5 8h2M9.5 5.5h3M9.5 8h3M9.5 10.5h2"/></svg>',
         push: '<svg viewBox="0 0 16 16"><path d="M8 13V4M4.5 7.5 8 4l3.5 3.5M3 2h10"/></svg>',
         newTab: '<svg viewBox="0 0 16 16"><path d="M1.5 5.5v8h13v-8M1.5 5.5V2.5h6v3"/><path d="M11 7.5v4M9 9.5h4"/></svg>',
         star: '<svg viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>',
@@ -295,7 +296,7 @@
   </div>
 </div>`;
     const $ = id => document.getElementById(id);
-    const preview = window.DiffPreview ? window.DiffPreview.create({ ui, persist, post, applyLayout }) : null;
+    const preview = window.DiffPreview ? window.DiffPreview.create({ ui, persist, post, applyLayout, onChange: () => renderToolbar() }) : null;
 
     // folder/file picker, date range dialog, search suggestions (media/filters.js)
     const FX = window.IJFilters.ui({ st, post, reload: () => reload(), rememberPaths: p => rememberPaths(p), persist: () => persist(), esc, el });
@@ -453,6 +454,9 @@
             persist();
             renderToolbar();
         }, ui.showDetails);
+        if (preview) {
+            btn(ICON.diffPreview, 'Show Diff Preview', () => preview.setShown(!preview.isShown()), preview.isShown());
+        }
         const eye = btn(ICON.eye, 'View Options', () => openViewMenu(eye));
     }
 
