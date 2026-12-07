@@ -1,0 +1,758 @@
+{
+    "name": "git4code",
+    "displayName": "Git4Code",
+    "description": "A full Git tool window for VS Code: branch tree, commit graph, filters, multi-commit selection with merged diffs, interactive rebase, push/update dialogs, stash, git console and blame annotations.",
+    "version": "0.5.0",
+    "publisher": "mika",
+    "license": "MIT",
+    "engines": {
+        "vscode": "^1.95.0"
+    },
+    "categories": [
+        "SCM Providers",
+        "Other"
+    ],
+    "main": "./src/extension.js",
+    "extensionDependencies": [
+        "vscode.git"
+    ],
+    "activationEvents": [
+        "onStartupFinished"
+    ],
+    "contributes": {
+        "viewsContainers": {
+            "panel": [
+                {
+                    "id": "git4code",
+                    "title": "Git Log",
+                    "icon": "media/icon.svg"
+                },
+                {
+                    "id": "git4codeStash",
+                    "title": "Stash",
+                    "icon": "media/icon.svg"
+                },
+                {
+                    "id": "git4codeConsole",
+                    "title": "Git Console",
+                    "icon": "media/icon.svg"
+                }
+            ]
+        },
+        "views": {
+            "git4code": [
+                {
+                    "type": "webview",
+                    "id": "git4code.log",
+                    "name": "Log"
+                }
+            ],
+            "git4codeStash": [
+                {
+                    "type": "webview",
+                    "id": "git4code.stash",
+                    "name": "Stash"
+                }
+            ],
+            "git4codeConsole": [
+                {
+                    "type": "webview",
+                    "id": "git4code.console",
+                    "name": "Console"
+                }
+            ]
+        },
+        "commands": [
+            {
+                "command": "git4code.show",
+                "title": "Show Git Log",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.refresh",
+                "title": "Refresh",
+                "category": "Git4Code",
+                "icon": "$(refresh)"
+            },
+            {
+                "command": "git4code.fileHistory",
+                "title": "Show History",
+                "category": "Git4Code",
+                "icon": "$(history)"
+            },
+            {
+                "command": "git4code.selectionHistory",
+                "title": "Show History for Selection",
+                "category": "Git4Code",
+                "icon": "$(history)"
+            },
+            {
+                "command": "git4code.find",
+                "title": "Find in Git Log",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.push",
+                "title": "Push\u2026",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.updateProject",
+                "title": "Update Project\u2026",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.updateProjectDialog",
+                "title": "Update Project (Show Options Dialog)",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.annotate",
+                "title": "Annotate with Git Blame",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.annotateClose",
+                "title": "Close Annotations",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.annotateShowInLog",
+                "title": "Show in Git Log",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.annotateShowDiff",
+                "title": "Show Diff",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.annotateShowCommit",
+                "title": "Show Commit Changes",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.annotateCopyHash",
+                "title": "Copy Revision Number",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.annotatePrevious",
+                "title": "Annotate Previous Revision",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.annotateOptions",
+                "title": "Annotation Options\u2026",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.showStash",
+                "title": "Show Stashes",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.stashChanges",
+                "title": "Stash Changes\u2026",
+                "category": "Git4Code",
+                "icon": "$(archive)"
+            },
+            {
+                "command": "git4code.stashRefresh",
+                "title": "Refresh Stashes",
+                "category": "Git4Code",
+                "icon": "$(refresh)"
+            },
+            {
+                "command": "git4code.showConsole",
+                "title": "Show Git Console",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.consoleClear",
+                "title": "Clear Git Console",
+                "category": "Git4Code",
+                "icon": "$(clear-all)"
+            }
+        ],
+        "configuration": {
+            "title": "Git4Code",
+            "properties": {
+                "git4code.annotate.colorBy": {
+                    "type": "string",
+                    "enum": [
+                        "age",
+                        "author",
+                        "none"
+                    ],
+                    "enumDescriptions": [
+                        "Color by the commit's age (newest to oldest)",
+                        "A stable color per author",
+                        "No background colors"
+                    ],
+                    "default": "age",
+                    "description": "Annotate: background color of the annotation column."
+                },
+                "git4code.annotate.showDate": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Annotate: show the author date."
+                },
+                "git4code.annotate.showAuthor": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Annotate: show the author (last name)."
+                },
+                "git4code.annotate.showRevision": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Annotate: show the short commit hash."
+                },
+                "git4code.annotate.showCommitNumber": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Annotate: show the commit's number in the file history (#1 = the oldest)."
+                },
+                "git4code.annotate.dateFormat": {
+                    "type": "string",
+                    "enum": [
+                        "short",
+                        "relative"
+                    ],
+                    "enumDescriptions": [
+                        "dd.MM.yy",
+                        "Relative, like \"3 months ago\""
+                    ],
+                    "default": "short",
+                    "description": "Annotate: date format."
+                },
+                "git4code.annotate.ignoreWhitespace": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Annotate: ignore whitespace changes (git blame -w)."
+                },
+                "git4code.annotate.detectMovedWithinFile": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Annotate: detect lines moved or copied within the file (git blame -M)."
+                },
+                "git4code.annotate.detectMovedAcrossFiles": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Annotate: detect lines moved or copied from other files of the same commit (git blame -C)."
+                }
+            }
+        },
+        "menus": {
+            "view/title": [
+                {
+                    "command": "git4code.refresh",
+                    "when": "view == git4code.log",
+                    "group": "navigation"
+                },
+                {
+                    "command": "git4code.stashChanges",
+                    "when": "view == git4code.stash",
+                    "group": "navigation@1"
+                },
+                {
+                    "command": "git4code.stashRefresh",
+                    "when": "view == git4code.stash",
+                    "group": "navigation@2"
+                },
+                {
+                    "command": "git4code.consoleClear",
+                    "when": "view == git4code.console",
+                    "group": "navigation"
+                }
+            ],
+            "explorer/context": [
+                {
+                    "command": "git4code.fileHistory",
+                    "when": "!explorerResourceIsRoot",
+                    "group": "7_git@1"
+                }
+            ],
+            "editor/context": [
+                {
+                    "command": "git4code.fileHistory",
+                    "when": "resourceScheme == file",
+                    "group": "7_git@1"
+                },
+                {
+                    "command": "git4code.selectionHistory",
+                    "when": "resourceScheme == file",
+                    "group": "7_git@1"
+                },
+                {
+                    "command": "git4code.annotate",
+                    "when": "(resourceScheme == file || resourceScheme == git4code) && !git4code.annotated",
+                    "group": "7_git@2"
+                },
+                {
+                    "command": "git4code.annotateClose",
+                    "when": "(resourceScheme == file || resourceScheme == git4code) && git4code.annotated",
+                    "group": "7_git@2"
+                }
+            ],
+            "editor/title/context": [
+                {
+                    "command": "git4code.fileHistory",
+                    "when": "resourceScheme == file",
+                    "group": "7_git@1"
+                }
+            ],
+            "editor/lineNumber/context": [
+                {
+                    "command": "git4code.annotate",
+                    "when": "(resourceScheme == file || resourceScheme == git4code) && !git4code.annotated",
+                    "group": "1_git4code@1"
+                },
+                {
+                    "command": "git4code.annotateClose",
+                    "when": "(resourceScheme == file || resourceScheme == git4code) && git4code.annotated",
+                    "group": "1_git4code@1"
+                },
+                {
+                    "command": "git4code.annotatePrevious",
+                    "when": "git4code.annotated",
+                    "group": "1_git4code@2"
+                },
+                {
+                    "command": "git4code.annotateOptions",
+                    "when": "git4code.annotated",
+                    "group": "1_git4code@3"
+                }
+            ],
+            "commandPalette": [
+                {
+                    "command": "git4code.annotateShowInLog",
+                    "when": "false"
+                },
+                {
+                    "command": "git4code.annotateShowDiff",
+                    "when": "false"
+                },
+                {
+                    "command": "git4code.annotateShowCommit",
+                    "when": "false"
+                },
+                {
+                    "command": "git4code.annotateCopyHash",
+                    "when": "false"
+                },
+                {
+                    "command": "git4code.annotate",
+                    "when": "!git4code.annotated"
+                },
+                {
+                    "command": "git4code.annotateClose",
+                    "when": "git4code.annotated"
+                },
+                {
+                    "command": "git4code.annotatePrevious",
+                    "when": "git4code.annotated"
+                }
+            ]
+        },
+        "keybindings": [
+            {
+                "command": "git4code.show",
+                "key": "alt+9"
+            },
+            {
+                "command": "git4code.find",
+                "key": "ctrl+f",
+                "when": "focusedView == git4code.log"
+            },
+            {
+                "command": "git4code.push",
+                "key": "ctrl+shift+k",
+                "when": "focusedView == git4code.log"
+            },
+            {
+                "command": "git4code.updateProject",
+                "key": "ctrl+t",
+                "when": "focusedView == git4code.log"
+            },
+            {
+                "command": "git4code.annotate",
+                "key": "ctrl+alt+shift+a",
+                "when": "editorTextFocus"
+            }
+        ],
+        "colors": [
+            {
+                "id": "git4code.graph.lane1",
+                "description": "Commit graph: color of lane 1 (also used for repository roots).",
+                "defaults": {
+                    "dark": "charts.blue",
+                    "light": "charts.blue",
+                    "highContrast": "charts.blue",
+                    "highContrastLight": "charts.blue"
+                }
+            },
+            {
+                "id": "git4code.graph.lane2",
+                "description": "Commit graph: color of lane 2 (also used for repository roots).",
+                "defaults": {
+                    "dark": "charts.green",
+                    "light": "charts.green",
+                    "highContrast": "charts.green",
+                    "highContrastLight": "charts.green"
+                }
+            },
+            {
+                "id": "git4code.graph.lane3",
+                "description": "Commit graph: color of lane 3 (also used for repository roots).",
+                "defaults": {
+                    "dark": "charts.orange",
+                    "light": "charts.orange",
+                    "highContrast": "charts.orange",
+                    "highContrastLight": "charts.orange"
+                }
+            },
+            {
+                "id": "git4code.graph.lane4",
+                "description": "Commit graph: color of lane 4 (also used for repository roots).",
+                "defaults": {
+                    "dark": "charts.purple",
+                    "light": "charts.purple",
+                    "highContrast": "charts.purple",
+                    "highContrastLight": "charts.purple"
+                }
+            },
+            {
+                "id": "git4code.graph.lane5",
+                "description": "Commit graph: color of lane 5 (also used for repository roots).",
+                "defaults": {
+                    "dark": "charts.yellow",
+                    "light": "charts.yellow",
+                    "highContrast": "charts.yellow",
+                    "highContrastLight": "charts.yellow"
+                }
+            },
+            {
+                "id": "git4code.graph.lane6",
+                "description": "Commit graph: color of lane 6 (also used for repository roots).",
+                "defaults": {
+                    "dark": "charts.red",
+                    "light": "charts.red",
+                    "highContrast": "charts.red",
+                    "highContrastLight": "charts.red"
+                }
+            },
+            {
+                "id": "git4code.graph.lane7",
+                "description": "Commit graph: color of lane 7 (also used for repository roots).",
+                "defaults": {
+                    "dark": "terminal.ansiCyan",
+                    "light": "terminal.ansiCyan",
+                    "highContrast": "terminal.ansiCyan",
+                    "highContrastLight": "terminal.ansiCyan"
+                }
+            },
+            {
+                "id": "git4code.graph.lane8",
+                "description": "Commit graph: color of lane 8 (also used for repository roots).",
+                "defaults": {
+                    "dark": "terminal.ansiMagenta",
+                    "light": "terminal.ansiMagenta",
+                    "highContrast": "terminal.ansiMagenta",
+                    "highContrastLight": "terminal.ansiMagenta"
+                }
+            },
+            {
+                "id": "git4code.graph.lane9",
+                "description": "Commit graph: color of lane 9 (also used for repository roots).",
+                "defaults": {
+                    "dark": "terminal.ansiBrightBlue",
+                    "light": "terminal.ansiBrightBlue",
+                    "highContrast": "terminal.ansiBrightBlue",
+                    "highContrastLight": "terminal.ansiBrightBlue"
+                }
+            },
+            {
+                "id": "git4code.graph.lane10",
+                "description": "Commit graph: color of lane 10 (also used for repository roots).",
+                "defaults": {
+                    "dark": "terminal.ansiBrightGreen",
+                    "light": "terminal.ansiBrightGreen",
+                    "highContrast": "terminal.ansiBrightGreen",
+                    "highContrastLight": "terminal.ansiBrightGreen"
+                }
+            },
+            {
+                "id": "git4code.ref.local",
+                "description": "Log: label of a local branch.",
+                "defaults": {
+                    "dark": "charts.yellow",
+                    "light": "charts.yellow",
+                    "highContrast": "charts.yellow",
+                    "highContrastLight": "charts.yellow"
+                }
+            },
+            {
+                "id": "git4code.ref.remote",
+                "description": "Log: label of a remote branch.",
+                "defaults": {
+                    "dark": "charts.purple",
+                    "light": "charts.purple",
+                    "highContrast": "charts.purple",
+                    "highContrastLight": "charts.purple"
+                }
+            },
+            {
+                "id": "git4code.ref.tag",
+                "description": "Log: label of a tag.",
+                "defaults": {
+                    "dark": "charts.green",
+                    "light": "charts.green",
+                    "highContrast": "charts.green",
+                    "highContrastLight": "charts.green"
+                }
+            },
+            {
+                "id": "git4code.ref.head",
+                "description": "Log: label of a detached HEAD.",
+                "defaults": {
+                    "dark": "charts.blue",
+                    "light": "charts.blue",
+                    "highContrast": "charts.blue",
+                    "highContrastLight": "charts.blue"
+                }
+            },
+            {
+                "id": "git4code.sync.outgoing",
+                "description": "Log: marker of a commit that is not pushed yet.",
+                "defaults": {
+                    "dark": "charts.green",
+                    "light": "charts.green",
+                    "highContrast": "charts.green",
+                    "highContrastLight": "charts.green"
+                }
+            },
+            {
+                "id": "git4code.sync.incoming",
+                "description": "Log: marker of a commit that is not pulled yet.",
+                "defaults": {
+                    "dark": "charts.blue",
+                    "light": "charts.blue",
+                    "highContrast": "charts.blue",
+                    "highContrastLight": "charts.blue"
+                }
+            },
+            {
+                "id": "git4code.signature.good",
+                "description": "Log: valid commit signature.",
+                "defaults": {
+                    "dark": "charts.green",
+                    "light": "charts.green",
+                    "highContrast": "charts.green",
+                    "highContrastLight": "charts.green"
+                }
+            },
+            {
+                "id": "git4code.signature.warning",
+                "description": "Log: signature that could not be fully checked.",
+                "defaults": {
+                    "dark": "charts.yellow",
+                    "light": "charts.yellow",
+                    "highContrast": "charts.yellow",
+                    "highContrastLight": "charts.yellow"
+                }
+            },
+            {
+                "id": "git4code.signature.bad",
+                "description": "Log: bad commit signature.",
+                "defaults": {
+                    "dark": "errorForeground",
+                    "light": "errorForeground",
+                    "highContrast": "errorForeground",
+                    "highContrastLight": "errorForeground"
+                }
+            },
+            {
+                "id": "git4code.favorite",
+                "description": "Branches: star of a favorite branch.",
+                "defaults": {
+                    "dark": "charts.yellow",
+                    "light": "charts.yellow",
+                    "highContrast": "charts.yellow",
+                    "highContrastLight": "charts.yellow"
+                }
+            },
+            {
+                "id": "git4code.annotate.foreground",
+                "description": "Annotate: text of the annotation column.",
+                "defaults": {
+                    "dark": "editor.foreground",
+                    "light": "editor.foreground",
+                    "highContrast": "editor.foreground",
+                    "highContrastLight": "editor.foreground"
+                }
+            },
+            {
+                "id": "git4code.annotate.highlightBackground",
+                "description": "Annotate: lines of the commit under the cursor.",
+                "defaults": {
+                    "dark": "#4b78c8a6",
+                    "light": "#8db8f0cc",
+                    "highContrast": "#4b78c8",
+                    "highContrastLight": "#8db8f0cc"
+                }
+            },
+            {
+                "id": "git4code.annotate.age1",
+                "description": "Annotate: background by age, step 1 of 5 (1 = newest).",
+                "defaults": {
+                    "dark": "#3a6ea5a6",
+                    "light": "#86b6e8cc",
+                    "highContrast": "#3a6ea5a6",
+                    "highContrastLight": "#86b6e8cc"
+                }
+            },
+            {
+                "id": "git4code.annotate.age2",
+                "description": "Annotate: background by age, step 2 of 5 (1 = newest).",
+                "defaults": {
+                    "dark": "#3b6290",
+                    "light": "#a5c8eecc",
+                    "highContrast": "#3b6290",
+                    "highContrastLight": "#a5c8eecc"
+                }
+            },
+            {
+                "id": "git4code.annotate.age3",
+                "description": "Annotate: background by age, step 3 of 5 (1 = newest).",
+                "defaults": {
+                    "dark": "#3a5577cc",
+                    "light": "#c2d8f1cc",
+                    "highContrast": "#3a5577cc",
+                    "highContrastLight": "#c2d8f1cc"
+                }
+            },
+            {
+                "id": "git4code.annotate.age4",
+                "description": "Annotate: background by age, step 4 of 5 (1 = newest).",
+                "defaults": {
+                    "dark": "#38475f99",
+                    "light": "#d8e3f1cc",
+                    "highContrast": "#38475f99",
+                    "highContrastLight": "#d8e3f1cc"
+                }
+            },
+            {
+                "id": "git4code.annotate.age5",
+                "description": "Annotate: background by age, step 5 of 5 (1 = newest).",
+                "defaults": {
+                    "dark": "#33394a80",
+                    "light": "#e8edf3cc",
+                    "highContrast": "#33394a80",
+                    "highContrastLight": "#e8edf3cc"
+                }
+            },
+            {
+                "id": "git4code.annotate.author1",
+                "description": "Annotate: background when colored by author, color 1 of 8.",
+                "defaults": {
+                    "dark": "#7b5cb8a6",
+                    "light": "#cbb8eecc",
+                    "highContrast": "#7b5cb8a6",
+                    "highContrastLight": "#cbb8eecc"
+                }
+            },
+            {
+                "id": "git4code.annotate.author2",
+                "description": "Annotate: background when colored by author, color 2 of 8.",
+                "defaults": {
+                    "dark": "#2f8a80a6",
+                    "light": "#a8ddd6cc",
+                    "highContrast": "#2f8a80a6",
+                    "highContrastLight": "#a8ddd6cc"
+                }
+            },
+            {
+                "id": "git4code.annotate.author3",
+                "description": "Annotate: background when colored by author, color 3 of 8.",
+                "defaults": {
+                    "dark": "#b07335a6",
+                    "light": "#f0caa0cc",
+                    "highContrast": "#b07335a6",
+                    "highContrastLight": "#f0caa0cc"
+                }
+            },
+            {
+                "id": "git4code.annotate.author4",
+                "description": "Annotate: background when colored by author, color 4 of 8.",
+                "defaults": {
+                    "dark": "#4f78b8a6",
+                    "light": "#b6cbeecc",
+                    "highContrast": "#4f78b8a6",
+                    "highContrastLight": "#b6cbeecc"
+                }
+            },
+            {
+                "id": "git4code.annotate.author5",
+                "description": "Annotate: background when colored by author, color 5 of 8.",
+                "defaults": {
+                    "dark": "#a34d7aa6",
+                    "light": "#eab6d0cc",
+                    "highContrast": "#a34d7aa6",
+                    "highContrastLight": "#eab6d0cc"
+                }
+            },
+            {
+                "id": "git4code.annotate.author6",
+                "description": "Annotate: background when colored by author, color 6 of 8.",
+                "defaults": {
+                    "dark": "#5e9440a6",
+                    "light": "#c3e2a8cc",
+                    "highContrast": "#5e9440a6",
+                    "highContrastLight": "#c3e2a8cc"
+                }
+            },
+            {
+                "id": "git4code.annotate.author7",
+                "description": "Annotate: background when colored by author, color 7 of 8.",
+                "defaults": {
+                    "dark": "#3f86a3a6",
+                    "light": "#a9d8eacc",
+                    "highContrast": "#3f86a3a6",
+                    "highContrastLight": "#a9d8eacc"
+                }
+            },
+            {
+                "id": "git4code.annotate.author8",
+                "description": "Annotate: background when colored by author, color 8 of 8.",
+                "defaults": {
+                    "dark": "#9a6450a6",
+                    "light": "#e6c4b6cc",
+                    "highContrast": "#9a6450a6",
+                    "highContrastLight": "#e6c4b6cc"
+                }
+            }
+        ]
+    },
+    "author": {
+        "name": "Mika"
+    },
+    "keywords": [
+        "git",
+        "log",
+        "graph",
+        "history",
+        "blame",
+        "annotate",
+        "rebase",
+        "stash"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/Mika-techs/Git4Code.git"
+    },
+    "homepage": "https://github.com/Mika-techs/Git4Code#readme",
+    "bugs": {
+        "url": "https://github.com/Mika-techs/Git4Code/issues"
+    }
+}

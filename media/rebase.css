@@ -1,0 +1,91 @@
+/* Interactive Rebase dialog (media/rebase.js); builds on .modal and .btn of log.css */
+.modal.rb-dialog {
+    width: min(1100px, 96vw);
+    max-height: 92vh;
+    gap: 8px;
+}
+.rb-dialog .rb-branch {
+    margin-left: 6px;
+    color: var(--c-local);
+    font-weight: normal;
+}
+.rb-bar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.rb-bar .btn { padding: 2px 10px; }
+.rb-key { margin-left: 6px; font-size: 10px; opacity: 0.55; }
+.rb-sep { width: 1px; height: 18px; background: var(--border); margin: 0 6px; }
+.rb-hint { margin-left: auto; color: var(--muted); font-size: 12px; }
+
+.rb-list {
+    flex: 1 1 auto;
+    min-height: 120px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    outline: none;
+}
+.rb-list:focus { border-color: var(--accent); }
+.rb-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 26px;
+    padding: 0 8px 0 4px;
+    white-space: nowrap;
+    cursor: default;
+    border-top: 2px solid transparent;
+    border-bottom: 2px solid transparent;
+}
+.rb-row:hover { background: var(--hover); }
+.rb-row.sel { background: var(--sel); color: var(--sel-fg); }
+.rb-list:not(:focus-within) .rb-row.sel { background: var(--sel-inactive); }
+.rb-row.drop-before { border-top-color: var(--accent); }
+.rb-row.drop-after { border-bottom-color: var(--accent); }
+.rb-grip { color: var(--muted); cursor: grab; letter-spacing: -3px; width: 12px; }
+.rb-select {
+    width: 82px;
+    height: 20px;
+    background: var(--vscode-dropdown-background, var(--input-bg));
+    color: var(--vscode-dropdown-foreground, var(--fg));
+    border: 1px solid var(--vscode-dropdown-border, var(--input-border));
+    border-radius: 3px;
+    font: inherit;
+    font-size: 12px;
+}
+.rb-hash { font-family: var(--vscode-editor-font-family); font-size: 12px; color: var(--muted); width: 64px; }
+.rb-row > * { flex: none; }
+.rb-row > .rb-subject { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rb-link { color: var(--c-remote); }
+.rb-moved { color: var(--c-tag); font-size: 11px; width: 40px; }
+.rb-author { width: 150px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.rb-date { width: 110px; color: var(--muted); text-align: right; }
+
+.rb-row.a-edit .rb-select { color: var(--vscode-charts-orange); }
+.rb-row.a-reword .rb-select { color: var(--vscode-charts-blue); }
+.rb-row.a-squash .rb-select, .rb-row.a-fixup .rb-select { color: var(--vscode-charts-purple); }
+.rb-row.a-drop .rb-select { color: var(--vscode-errorForeground); }
+.rb-row.a-drop .rb-subject, .rb-row.a-drop .rb-hash { text-decoration: line-through; opacity: 0.55; }
+.rb-row.a-fixup .rb-subject { opacity: 0.75; }
+
+.rb-editor { padding: 4px 8px 8px 112px; border-bottom: 1px solid var(--border); }
+.rb-editor-label { color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+.rb-editor textarea {
+    width: 100%;
+    min-height: 54px;
+    resize: vertical;
+    background: var(--input-bg);
+    color: var(--fg);
+    border: 1px solid var(--input-border);
+    font-family: var(--vscode-editor-font-family);
+    font-size: 12.5px;
+    padding: 4px 6px;
+    outline: none;
+    user-select: text;
+}
+.rb-editor textarea:focus { border-color: var(--accent); }
+.rb-squash textarea { border-left: 3px solid var(--vscode-charts-purple); }
+.rb-reword textarea { border-left: 3px solid var(--vscode-charts-blue); }
+
+.rb-foot { align-items: center; }
+.rb-foot > .btn:first-child { margin-right: auto; }
+.rb-problem { color: var(--vscode-errorForeground); font-size: 12px; margin-right: 8px; }
+.btn:disabled { opacity: 0.5; cursor: default; }

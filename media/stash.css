@@ -1,0 +1,37 @@
+/* Stash view; builds on log.css */
+.main { position: relative; }
+.busy[hidden] { display: none; }
+.repo-name { color: var(--muted); font-size: 12px; padding-right: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn.disabled { opacity: 0.4; cursor: default; }
+.icon-btn.disabled:hover { background: transparent; }
+.chip.active { background: var(--vscode-inputOption-activeBackground, rgba(126, 87, 194, 0.35)); }
+.chip.active .v { color: var(--fg); font-weight: normal; }
+
+.stash-head, .stash-row { display: flex; align-items: center; white-space: nowrap; }
+.stash-head {
+    flex: none;
+    height: 24px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+}
+.stash-row { height: var(--row); cursor: default; }
+.stash-row:hover { background: var(--hover); }
+.stash-row.sel { background: var(--sel-inactive); }
+.focused .stash-row.sel { background: var(--sel); color: var(--sel-fg); }
+.stash-head > div, .stash-row > div { padding: 0 8px; overflow: hidden; text-overflow: ellipsis; }
+.s-ref { flex: none; width: 82px; }
+.s-msg { flex: 1; min-width: 60px; }
+.s-branch { flex: none; width: 22%; max-width: 200px; }
+.s-date { flex: none; width: 120px; }
+.stash-row .s-ref { font-family: var(--vscode-editor-font-family); font-size: 12px; color: var(--muted); }
+.stash-row .s-branch { color: var(--c-local); }
+.stash-row .s-date { color: var(--muted); }
+.focused .stash-row.sel > div { color: var(--sel-fg); }
+
+.status-U { color: var(--vscode-gitDecoration-untrackedResourceForeground); }
+
+.stash-dialog { width: min(460px, 92vw); }
+.stash-dialog .field { display: flex; flex-direction: column; gap: 4px; }
+.stash-dialog .field .filter-input { margin: 0; height: 26px; }
+.stash-dialog .check { display: flex; align-items: center; gap: 6px; cursor: pointer; }

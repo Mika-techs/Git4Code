@@ -1,0 +1,41 @@
+/* Log filters: folder/file picker, date range dialog, search suggestions (media/filters.js) */
+
+.modal .spacer { flex: 1; }
+.modal .filter-input { margin: 0; height: 26px; }
+
+.fx-paths { width: min(560px, 92vw); }
+.fx-tree {
+    height: min(340px, 55vh);
+    overflow: auto;
+    border: 1px solid var(--input-border, var(--border));
+    background: var(--input-bg, var(--bg));
+    outline: none;
+    padding: 2px 0;
+}
+.fx-tree:focus { border-color: var(--accent); }
+.fx-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    white-space: nowrap;
+    cursor: default;
+}
+.fx-row:hover { background: var(--vscode-list-hoverBackground, var(--hover)); }
+.fx-row input { margin: 0 2px; }
+.fx-tw { width: 12px; flex: none; text-align: center; color: var(--muted); font-size: 10px; cursor: pointer; }
+.fx-ic, .fx-k { width: 14px; height: 14px; flex: none; display: inline-flex; }
+.fx-ic svg, .fx-k svg { width: 14px; height: 14px; fill: none; }
+.fx-name { overflow: hidden; text-overflow: ellipsis; }
+.fx-empty { padding: 3px 8px; color: var(--muted); font-style: italic; }
+.fx-hint { color: var(--muted); font-size: 11px; margin-bottom: -6px; }
+
+.fx-date { width: min(420px, 92vw); }
+.fx-range { display: flex; gap: 16px; align-items: center; }
+.fx-range label { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+.fx-range input { color-scheme: dark light; color: var(--fg); }
+
+.menu .item .chk .mcb { margin: 0; }
+
+.fx-suggest { max-height: 50vh; }
+.fx-suggest .item { gap: 8px; }

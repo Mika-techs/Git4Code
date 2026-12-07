@@ -1,0 +1,91 @@
+/* ---------- merge commit parent switch (changes pane header) ---------- */
+.parent-switch {
+    background: var(--input-bg);
+    color: var(--fg);
+    border: 1px solid var(--input-border);
+    border-radius: 3px;
+    font: inherit;
+    font-size: 11px;
+    text-transform: none;
+    height: 18px;
+    padding: 0 2px;
+    outline: none;
+}
+.parent-switch:focus { border-color: var(--accent); }
+
+/* ---------- push dialog ---------- */
+.modal.push-dialog { width: min(980px, 96vw); height: min(520px, 90vh); }
+.push-target { display: flex; align-items: center; gap: 6px; flex: none; }
+.push-target .ic { display: inline-flex; color: var(--c-local); }
+.push-target .ic svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.push-local { color: var(--c-local); font-weight: 600; }
+.push-target .arrow, .push-target .colon { color: var(--muted); }
+.push-remote-name { color: var(--c-remote); }
+.push-target select, .push-opts select {
+    background: var(--input-bg);
+    color: var(--fg);
+    border: 1px solid var(--input-border);
+    border-radius: 3px;
+    font: inherit;
+    height: 22px;
+    outline: none;
+}
+.push-target .push-branch { margin: 0; width: 260px; color: var(--c-remote); }
+.push-new {
+    font-size: 10px;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--c-add);
+    color: var(--vscode-badge-foreground);
+}
+.push-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    border: 1px solid var(--border);
+}
+.push-commits, .push-files { overflow: auto; outline: none; }
+.push-commits { flex: 1.3; border-right: 1px solid var(--border); }
+.push-files { flex: 1; }
+.push-head {
+    height: var(--row);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    font-weight: 600;
+    color: var(--c-local);
+}
+.push-head .desc { font-weight: normal; color: var(--muted); font-size: 12px; }
+.push-commit, .push-file {
+    display: flex;
+    align-items: center;
+    height: var(--row);
+    padding: 0 8px 0 22px;
+    white-space: nowrap;
+    cursor: default;
+    gap: 8px;
+}
+.push-file { padding-left: 8px; gap: 2px; }
+.push-commit:hover, .push-file:hover { background: var(--hover); }
+.push-commit.sel { background: var(--sel-inactive); }
+.push-commits:focus .push-commit.sel { background: var(--sel); color: var(--sel-fg); }
+.push-commit .subj, .push-file .name { overflow: hidden; text-overflow: ellipsis; }
+.push-commit .desc, .push-file .desc { color: var(--muted); font-size: 12px; margin-left: auto; overflow: hidden; text-overflow: ellipsis; flex: none; max-width: 45%; }
+.push-file .desc { margin-left: 8px; flex: 1; max-width: none; }
+.push-file .ic { width: 18px; flex: none; display: inline-flex; }
+.push-file .ic svg { width: 14px; height: 14px; fill: none; stroke-width: 1.4; }
+.push-opts { display: flex; align-items: center; gap: 8px; flex: none; }
+.push-opts label { display: inline-flex; align-items: center; gap: 4px; }
+.push-opts label + select { margin-right: 18px; }
+.btn.primary.danger { background: var(--vscode-errorForeground, #ef5350); }
+
+/* ---------- update project dialog ---------- */
+.modal.update-dialog { width: min(620px, 92vw); }
+.update-opts { display: flex; flex-direction: column; gap: 6px; }
+.update-opts .group-title { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+.update-opts label { display: flex; align-items: center; gap: 6px; }
+.update-opts .desc { color: var(--muted); font-size: 12px; margin-left: auto; padding-left: 12px; white-space: nowrap; font-family: var(--vscode-editor-font-family); }
+.update-opts .dont-show .desc { font-family: inherit; margin-left: 6px; padding-left: 0; }
+.update-opts .hint { color: var(--muted); font-size: 12px; margin: 4px 0 2px; }

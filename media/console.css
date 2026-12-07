@@ -1,0 +1,37 @@
+/* Console view; builds on log.css */
+.count { color: var(--muted); font-size: 12px; padding-right: 4px; white-space: nowrap; }
+.console { user-select: text; font-family: var(--vscode-editor-font-family); font-size: 12px; }
+.console .entry[hidden] { display: none; }
+.console .line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--row);
+    padding: 0 8px 0 2px;
+    white-space: nowrap;
+    cursor: default;
+}
+.console .line:hover { background: var(--hover); }
+.console .tw { width: 12px; flex: none; text-align: center; color: var(--muted); font-size: 9px; }
+.console .time { flex: none; color: var(--muted); }
+.console .repo { flex: none; max-width: 140px; overflow: hidden; text-overflow: ellipsis; color: var(--c-local); }
+.console .cmd { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.console .dur { flex: none; color: var(--muted); min-width: 52px; text-align: right; }
+.console .st { flex: none; min-width: 52px; }
+.console .st.ok { color: var(--c-add); }
+.console .st.running { color: var(--c-head); }
+.console .st.err, .console .failed .cmd { color: var(--vscode-errorForeground, #ef5350); }
+.console .out {
+    margin: 0 8px 4px 26px;
+    padding: 4px 8px;
+    max-height: 320px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    border-left: 2px solid var(--border);
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--muted);
+}
+.console .out.stderr { color: var(--vscode-errorForeground, #ef5350); border-left-color: var(--vscode-errorForeground, #ef5350); }
+.console .entry:not(.failed) .out.stderr { color: var(--vscode-editorWarning-foreground, #ffca28); border-left-color: var(--border); }
