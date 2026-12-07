@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.5 (2026-12-07)
 
 - Branches… (Ctrl+Shift+` in the Git Log, or the branch icon in its title bar) opens a searchable popup with the
   recent, local and remote branches and tags, their actions, Update Project, Push, New Branch and Checkout Tag or
