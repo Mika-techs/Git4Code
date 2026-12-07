@@ -754,5 +754,10 @@
     "homepage": "https://github.com/Mika-techs/Git4Code#readme",
     "bugs": {
         "url": "https://github.com/Mika-techs/Git4Code/issues"
+    },
+    "icon": "media/icon.png",
+    "galleryBanner": {
+        "color": "#1f1f2e",
+        "theme": "dark"
     }
 }
