@@ -113,4 +113,30 @@ async function myBranches(cwd, me) {
     return computeMyBranches(tips, commits, me);
 }
 
-module.exports = { trackArgs, updateArgs, upstreamOf, trackCandidates, computeMyBranches, defaultBranch, myBranches };
+/** Commits only in `local` (ahead) and only in `remote` (behind). */
+async function compareBranches(cwd, local, remote) {
+    const out = await git.run(cwd, ['rev-list', '--left-right', '--count', `${local}...${remote}`]);
+    const [ahead, behind] = out.trim().split(/\s+/).map(Number);
+    return { ahead, behind };
+}
+
+/** What "Checkout" of a remote branch does when the local branch of the same name exists. */
+function remoteCheckoutPlan(counts) {
+    if (counts.ahead > 0) {
+        return 'localCommits'; // ask: drop them or rebase them
+    }
+    return counts.behind > 0 ? 'fastForward' : 'same';
+}
+
+/** Subjects of the commits only in `local`, newest first (for the prompt). */
+async function localOnlyCommits(cwd, local, remote, max) {
+    const out = await git.run(cwd, ['log', `--max-count=${max || 10}`, '--format=%h %s', `${remote}..${local}`]);
+    return out.split('\n').filter(Boolean);
+}
+
+/** Resets `local` to `remote` and checks it out; uncommitted changes are kept unless they conflict. */
+function dropLocalCommitsArgs(local, remote) {
+    return ['checkout', '-B', local, '--track', remote];
+}
+
+module.exports = { compareBranches, remoteCheckoutPlan, localOnlyCommits, dropLocalCommitsArgs, trackArgs, updateArgs, upstreamOf, trackCandidates, computeMyBranches, defaultBranch, myBranches };

@@ -219,3 +219,48 @@ test('update selected fast-forwards a branch that is not checked out', async () 
     const refs = await git.refs(b.dir);
     assert.strictEqual(refs.local.find(x => x.name === 'solo').upstream, 'origin/main');
 });
+
+test('checkout of a remote branch: same, fast-forward, local commits dropped or rebased', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'git4code-test-'));
+    execFileSync('git', ['init', '-q', '--bare', '-b', 'main', path.join(tmp, 'origin.git')]);
+    fs.mkdirSync(path.join(tmp, 'a'));
+    const a = repo(path.join(tmp, 'a'));
+    a.write('f.txt', '1\n');
+    a.commit('one');
+    a.g('remote', 'add', 'origin', path.join(tmp, 'origin.git'));
+    a.g('push', '-q', '-u', 'origin', 'main');
+
+    // same commit
+    assert.strictEqual(branches.remoteCheckoutPlan(await branches.compareBranches(a.dir, 'main', 'origin/main')), 'same');
+
+    // the remote moves on: local only behind
+    execFileSync('git', ['clone', '-q', path.join(tmp, 'origin.git'), path.join(tmp, 'b')]);
+    const b = repo(path.join(tmp, 'b'));
+    b.write('g.txt', 'remote\n');
+    const remoteTip = b.commit('remote change');
+    b.g('push', '-q');
+    a.g('fetch', '-q');
+    assert.strictEqual(branches.remoteCheckoutPlan(await branches.compareBranches(a.dir, 'main', 'origin/main')), 'fastForward');
+
+    // local commits on top
+    a.write('local.txt', 'mine\n');
+    a.commit('local work');
+    const counts = await branches.compareBranches(a.dir, 'main', 'origin/main');
+    assert.deepStrictEqual(counts, { ahead: 1, behind: 1 });
+    assert.strictEqual(branches.remoteCheckoutPlan(counts), 'localCommits');
+    assert.deepStrictEqual((await branches.localOnlyCommits(a.dir, 'main', 'origin/main')).map(l => l.slice(l.indexOf(' ') + 1)), ['local work']);
+
+    // rebase keeps the local commit on top of the remote
+    a.g('checkout', '-q', '-b', 'copy');
+    a.g('rebase', '-q', 'origin/main');
+    assert.strictEqual(a.g('rev-parse', 'HEAD~1'), remoteTip);
+    a.g('checkout', '-q', 'main');
+
+    // drop resets main to the remote branch, keeps uncommitted changes and the upstream
+    a.write('wip.txt', 'not committed\n');
+    await git.run(a.dir, branches.dropLocalCommitsArgs('main', 'origin/main'));
+    assert.strictEqual(a.g('rev-parse', 'main'), remoteTip);
+    assert.ok(!fs.existsSync(path.join(a.dir, 'local.txt')));
+    assert.ok(fs.existsSync(path.join(a.dir, 'wip.txt')));
+    assert.strictEqual(a.g('rev-parse', '--abbrev-ref', 'main@{upstream}'), 'origin/main');
+});

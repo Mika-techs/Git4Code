@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Checkout of a remote branch whose local branch has its own commits asks: Drop Local Commits (reset the local
+  branch to the remote one) or Checkout and Rebase; a local branch that is only behind is fast-forwarded
+
 ## 0.5.0 (2026-12-07)
 
 First release.

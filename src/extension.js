@@ -1022,7 +1022,41 @@ class GitLogView {
                 if (ref.type === 'remote') {
                     const localName = name.slice(name.indexOf('/') + 1);
                     const exists = this.refInfo.local.some(b => b.name === localName);
-                    return this.write('Checkout', () => git.run(cwd, exists ? ['checkout', localName] : ['checkout', '--track', name]));
+                    if (!exists) {
+                        return this.write('Checkout', () => git.run(cwd, ['checkout', '--track', name]));
+                    }
+                    const plan = branchesLib.remoteCheckoutPlan(await branchesLib.compareBranches(cwd, localName, name));
+                    if (plan === 'same') {
+                        return this.write('Checkout', () => git.run(cwd, ['checkout', localName]));
+                    }
+                    if (plan === 'fastForward') {
+                        return this.write(`Checkout and Update ${localName}`, async () => {
+                            await git.run(cwd, ['checkout', localName]);
+                            await git.run(cwd, ['merge', '--ff-only', name]);
+                        });
+                    }
+                    // the local branch has commits that are not in the remote branch: drop them or rebase them
+                    const commits = await branchesLib.localOnlyCommits(cwd, localName, name, 10);
+                    const drop = 'Drop Local Commits';
+                    const rebase = 'Checkout and Rebase';
+                    const choice = await vscode.window.showWarningMessage(
+                        `Local branch '${localName}' has commits that are not in '${name}'.`,
+                        {
+                            modal: true,
+                            detail: `${commits.join('\n')}\n\nDrop Local Commits resets '${localName}' to '${name}' (uncommitted changes are kept unless they conflict). `
+                                + `Checkout and Rebase puts the local commits on top of '${name}'.`,
+                        },
+                        drop, rebase);
+                    if (choice === drop) {
+                        return this.write(`Drop Local Commits of ${localName}`, () => git.run(cwd, branchesLib.dropLocalCommitsArgs(localName, name)));
+                    }
+                    if (choice === rebase) {
+                        return this.write(`Checkout and Rebase ${localName}`, async () => {
+                            await git.run(cwd, ['checkout', localName]);
+                            await git.run(cwd, ['rebase', '--autostash', name]);
+                        });
+                    }
+                    return;
                 }
                 return this.write('Checkout', () => git.run(cwd, ['checkout', name]));
             }

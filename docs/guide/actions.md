@@ -8,7 +8,9 @@ hard, keep), Revert Commit, Undo Commit, Edit Commit Message (also of older comm
 Commits (also not adjacent), Drop Commits, Interactively Rebase from Here, Push All up to Here, New Branch, New Tag, Go to Parent
 (→), Go to Child (←), Open in Browser (GitLab, GitHub, Bitbucket).
 
-Branches and tags: Add to/Remove from Favorites, Checkout, New Branch from, Checkout and Rebase onto current,
+Branches and tags: Add to/Remove from Favorites, Checkout (of a remote branch whose local branch exists: switches to
+it and fast-forwards it; if the local branch has its own commits, asks to **Drop Local Commits** (reset it to the
+remote branch, uncommitted changes are kept) or **Checkout and Rebase**), New Branch from, Checkout and Rebase onto current,
 Compare with current (the Range chip's ⇄ swaps between commits in the branch not in current and the other way
 round), Show Diff with Working Tree, Show Diff with current, Rebase current onto, Merge into current, Update, Update
 Selected (fast-forward from the upstream without checkout), Push, Track Branch (set the upstream of a local branch),
