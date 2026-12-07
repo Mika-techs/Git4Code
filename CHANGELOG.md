@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The graph, branch labels and icons fall back to the theme's chart colors when the Git4Code colors are not
+  available, instead of being drawn without color
 - Checkout of a remote branch whose local branch has its own commits asks: Drop Local Commits (reset the local
   branch to the remote one) or Checkout and Rebase; a local branch that is only behind is fast-forwarded
 

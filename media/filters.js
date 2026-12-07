@@ -5,12 +5,12 @@
 (function (root) {
     const HASH_RE = /^[0-9a-f]{4,40}$/i;
     const ICON = {
-        dir: '<svg viewBox="0 0 16 16" stroke="var(--vscode-icon-foreground)"><path d="M1.5 3.5h5l1.5 1.5h6.5v8h-13z"/></svg>',
-        file: '<svg viewBox="0 0 16 16" stroke="var(--vscode-icon-foreground)"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/></svg>',
-        branch: '<svg viewBox="0 0 16 16" stroke="var(--vscode-git4code-ref-local)"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5.5" r="1.5"/><path d="M4.5 5v6M11.5 7c0 3-7 2-7 4"/></svg>',
-        tag: '<svg viewBox="0 0 16 16" stroke="var(--vscode-git4code-ref-tag)"><path d="M2 2h6l6 6-6 6-6-6z"/><circle cx="5" cy="5" r="1"/></svg>',
-        recent: '<svg viewBox="0 0 16 16" stroke="var(--vscode-icon-foreground)"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>',
-        hash: '<svg viewBox="0 0 16 16" stroke="var(--vscode-charts-purple)"><path d="M5.5 2l-1 12M11.5 2l-1 12M2.5 6h11M2 10h11"/></svg>',
+        dir: '<svg viewBox="0 0 16 16" style="stroke:var(--vscode-icon-foreground)"><path d="M1.5 3.5h5l1.5 1.5h6.5v8h-13z"/></svg>',
+        file: '<svg viewBox="0 0 16 16" style="stroke:var(--vscode-icon-foreground)"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/></svg>',
+        branch: '<svg viewBox="0 0 16 16" style="stroke:var(--vscode-git4code-ref-local, var(--vscode-charts-yellow, #cca700))"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5.5" r="1.5"/><path d="M4.5 5v6M11.5 7c0 3-7 2-7 4"/></svg>',
+        tag: '<svg viewBox="0 0 16 16" style="stroke:var(--vscode-git4code-ref-tag, var(--vscode-charts-green, #89d185))"><path d="M2 2h6l6 6-6 6-6-6z"/><circle cx="5" cy="5" r="1"/></svg>',
+        recent: '<svg viewBox="0 0 16 16" style="stroke:var(--vscode-icon-foreground)"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>',
+        hash: '<svg viewBox="0 0 16 16" style="stroke:var(--vscode-charts-purple)"><path d="M5.5 2l-1 12M11.5 2l-1 12M2.5 6h11M2 10h11"/></svg>',
     };
 
     // ---------- pure helpers ----------

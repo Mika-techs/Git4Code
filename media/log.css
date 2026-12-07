@@ -11,10 +11,10 @@
     --accent: var(--vscode-focusBorder);
     --input-bg: var(--vscode-input-background);
     --input-border: var(--vscode-input-border, var(--border));
-    --c-local: var(--vscode-git4code-ref-local);
-    --c-remote: var(--vscode-git4code-ref-remote);
-    --c-tag: var(--vscode-git4code-ref-tag);
-    --c-head: var(--vscode-git4code-ref-head);
+    --c-local: var(--vscode-git4code-ref-local, var(--vscode-charts-yellow, #cca700));
+    --c-remote: var(--vscode-git4code-ref-remote, var(--vscode-charts-purple, #b180d7));
+    --c-tag: var(--vscode-git4code-ref-tag, var(--vscode-charts-green, #89d185));
+    --c-head: var(--vscode-git4code-ref-head, var(--vscode-charts-blue, #3794ff));
     --c-mod: var(--vscode-gitDecoration-modifiedResourceForeground);
     --c-add: var(--vscode-gitDecoration-addedResourceForeground);
     --c-del: var(--vscode-gitDecoration-deletedResourceForeground);
@@ -376,8 +376,8 @@ select.repo {
 .tree-row .fav svg { width: 13px; height: 13px; fill: none; stroke: var(--muted); stroke-width: 1.3; }
 .tree-row:hover .fav { visibility: visible; }
 .tree-row .fav.on { visibility: visible; }
-.tree-row .fav.on svg { fill: var(--vscode-git4code-favorite); stroke: var(--vscode-git4code-favorite); }
-.tree-row .fav:hover svg { stroke: var(--vscode-git4code-favorite); }
+.tree-row .fav.on svg { fill: var(--vscode-git4code-favorite, var(--vscode-charts-yellow, #cca700)); stroke: var(--vscode-git4code-favorite, var(--vscode-charts-yellow, #cca700)); }
+.tree-row .fav:hover svg { stroke: var(--vscode-git4code-favorite, var(--vscode-charts-yellow, #cca700)); }
 .chip .swap { margin-left: 6px; cursor: pointer; opacity: 0.8; }
 .chip .swap:hover { opacity: 1; }
 
@@ -389,15 +389,15 @@ select.repo {
 .log-head .c-signature { padding: 0 4px; }
 .sig { display: inline-flex; width: 14px; height: 14px; }
 .sig svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.sig.good { color: var(--vscode-git4code-signature-good); }
-.sig.warn { color: var(--vscode-git4code-signature-warning); }
+.sig.good { color: var(--vscode-git4code-signature-good, var(--vscode-charts-green, #89d185)); }
+.sig.warn { color: var(--vscode-git4code-signature-warning, var(--vscode-charts-yellow, #cca700)); }
 .sig.unknown { color: var(--muted); }
-.sig.bad { color: var(--vscode-git4code-signature-bad); }
+.sig.bad { color: var(--vscode-git4code-signature-bad, var(--vscode-errorForeground, #f14c4c)); }
 .log-row.merge .subject { color: var(--muted); font-style: italic; }
 .focused .log-row.sel.merge .subject { color: var(--sel-fg); }
 .sync { flex: none; font-size: 11px; font-weight: 600; padding-left: 2px; }
-.sync.out { color: var(--vscode-git4code-sync-outgoing); }
-.sync.in { color: var(--vscode-git4code-sync-incoming); }
+.sync.out { color: var(--vscode-git4code-sync-outgoing, var(--vscode-charts-green, #89d185)); }
+.sync.in { color: var(--vscode-git4code-sync-incoming, var(--vscode-charts-blue, #3794ff)); }
 .graph .edge-arrow { cursor: pointer; pointer-events: all; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- diff preview (preview.js) ---------- */

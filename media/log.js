@@ -5,7 +5,10 @@
     const LANE = 12;
     // Root column of the combined log: one color per repository
     // theme colors (contributed in package.json, defaults from the theme's charts.* colors): lanes and repository roots
-    const COLORS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `var(--vscode-git4code-graph-lane${i})`);
+    const LANE_FALLBACKS = [['charts-blue', '#3794ff'], ['charts-green', '#89d185'], ['charts-orange', '#d18616'],
+        ['charts-purple', '#b180d7'], ['charts-yellow', '#cca700'], ['charts-red', '#f14c4c'], ['terminal-ansiCyan', '#11a8cd'],
+        ['terminal-ansiMagenta', '#bc3fbc'], ['terminal-ansiBrightBlue', '#3b8eea'], ['terminal-ansiBrightGreen', '#23d18b']];
+    const COLORS = LANE_FALLBACKS.map(([id, hex], i) => `var(--vscode-git4code-graph-lane${i + 1}, var(--vscode-${id}, ${hex}))`);
     const ROOT_COLORS = COLORS;
 
     // ---------- icons ----------
@@ -16,8 +19,8 @@
         eye: '<svg viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>',
         branch: '<svg viewBox="0 0 16 16"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5.5" r="1.5"/><path d="M4.5 5v6M11.5 7c0 3-7 2-7 4"/></svg>',
         tag: '<svg viewBox="0 0 16 16"><path d="M2 2h6l6 6-6 6-6-6z"/><circle cx="5" cy="5" r="1"/></svg>',
-        folder: '<svg viewBox="0 0 16 16" stroke="var(--vscode-icon-foreground)"><path d="M1.5 3.5h5l1.5 1.5h6.5v8h-13z"/></svg>',
-        file: '<svg viewBox="0 0 16 16" stroke="var(--vscode-icon-foreground)"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/></svg>',
+        folder: '<svg viewBox="0 0 16 16" style="stroke:var(--vscode-icon-foreground)"><path d="M1.5 3.5h5l1.5 1.5h6.5v8h-13z"/></svg>',
+        file: '<svg viewBox="0 0 16 16" style="stroke:var(--vscode-icon-foreground)"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/></svg>',
         diff: '<svg viewBox="0 0 16 16"><path d="M5 2v8M1 6h8M7 14h8"/></svg>',
         tree: '<svg viewBox="0 0 16 16"><path d="M2 3h5M4 3v10h4M4 8h4"/><rect x="9" y="6.5" width="5" height="3"/><rect x="9" y="11.5" width="5" height="3"/></svg>',
         expand: '<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>',
@@ -1151,11 +1154,11 @@
             const y1 = Y(g.y1);
             const y2 = Y(g.y2);
             if (x1 === x2) {
-                s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="1.6"/>`;
+                s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${color}" stroke-width="1.6"/>`;
             } else {
                 // smooth bend for angled edges
                 const my = (y1 + y2) / 2;
-                s += `<path d="M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="1.6"/>`;
+                s += `<path d="M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}" fill="none" style="stroke:${color}" stroke-width="1.6"/>`;
             }
         }
         for (const a of row.arrows || []) {
@@ -1164,13 +1167,13 @@
             const ax = X(a.x);
             const ay = Y(a.y);
             const d = a.dir === 'down' ? 1 : -1;
-            s += `<path class="edge-arrow" data-target="${a.target}" d="M${ax - 3.5} ${ay - 3.5 * d} L${ax} ${ay} L${ax + 3.5} ${ay - 3.5 * d}" fill="none" stroke="${ac}" stroke-width="1.6"><title>${a.dir === 'down' ? 'Go to parent' : 'Go to child'}</title></path>`;
+            s += `<path class="edge-arrow" data-target="${a.target}" d="M${ax - 3.5} ${ay - 3.5 * d} L${ax} ${ay} L${ax + 3.5} ${ay - 3.5 * d}" fill="none" style="stroke:${ac}" stroke-width="1.6"><title>${a.dir === 'down' ? 'Go to parent' : 'Go to child'}</title></path>`;
         }
         const color = COLORS[row.color % COLORS.length];
         if (row.isHead) {
-            s += `<circle cx="${X(row.col)}" cy="${ROW / 2}" r="4.5" fill="var(--bg)" stroke="${color}" stroke-width="2"/>`;
+            s += `<circle cx="${X(row.col)}" cy="${ROW / 2}" r="4.5" style="fill:var(--bg);stroke:${color}" stroke-width="2"/>`;
         } else {
-            s += `<circle cx="${X(row.col)}" cy="${ROW / 2}" r="3.6" fill="${color}"/>`;
+            s += `<circle cx="${X(row.col)}" cy="${ROW / 2}" r="3.6" style="fill:${color}"/>`;
         }
         return s + '</svg>';
     }
@@ -2081,7 +2084,7 @@
                 const sel = st.branchSel === branchKey(n) ? ' sel' : '';
                 const cur = n.current ? ' current' : '';
                 const color = n.ref.type === 'tag' ? 'var(--c-tag)' : n.ref.type === 'remote' ? 'var(--c-remote)' : n.ref.type === 'head' ? 'var(--c-head)' : 'var(--c-local)';
-                const icon = (n.ref.type === 'tag' ? ICON.tag : ICON.branch).replace('<svg ', `<svg stroke="${color}" `);
+                const icon = (n.ref.type === 'tag' ? ICON.tag : ICON.branch).replace('<svg ', `<svg style="stroke:${color}" `);
                 const canFav = n.ref.type === 'local' || n.ref.type === 'remote';
                 const star = canFav ? `<span class="fav${n.fav ? ' on' : ''}" title="${n.fav ? 'Remove from Favorites' : 'Add to Favorites'}">${ICON.star}</span>` : '';
                 html += `<div class="tree-row${sel}${cur}" data-b="${i}" style="padding-left:${indent}px" title="${esc(n.tooltip || n.ref.name)}"><span class="tw"></span><span class="ic">${icon}</span><span class="name">${esc(n.label)}</span>${n.track ? `<span class="track">${esc(n.track)}</span>` : ''}${n.desc ? `<span class="desc">${esc(n.desc)}</span>` : ''}${star}</div>`;
