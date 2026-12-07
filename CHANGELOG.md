@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.3 (2026-12-07)
 
 - Update Project (Ctrl+T) and Update on the current branch no longer fail with "Cannot rebase onto multiple
   branches" when VS Code's git autofetch runs at the same time
