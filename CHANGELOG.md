@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 0.5.4 (2026-12-07)
 
 - The diff preview can be hidden from a Show Diff Preview toggle in the Git Log toolbar or the ✕ in its header,
