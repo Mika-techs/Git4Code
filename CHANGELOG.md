@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 0.5.1 (2026-12-07)
 
 - The graph, branch labels and icons fall back to the theme's chart colors when the Git4Code colors are not
