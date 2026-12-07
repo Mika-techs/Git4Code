@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.2 (2026-12-07)
 
 - Double-click on a file in the changes tree opens its diff again; double-click on a commit (all changes) and on a
   branch (show only this branch) work reliably
