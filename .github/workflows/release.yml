@@ -156,7 +156,13 @@ jobs:
 
       - name: Publish to Open VSX
         if: ${{ !cancelled() }}
-        run: npx --yes ovsx@1.4.0 publish "$VSIX" --trusted-publishing --skip-duplicate
+        # OVSX_REGISTRATION_CODE completes a pending trusted publisher registration on the first publish; Open VSX
+        # issues one when it cannot look up the repository. Unset afterwards, as later publishes do not need it.
+        env:
+          OVSX_REGISTRATION_CODE: ${{ secrets.OVSX_REGISTRATION_CODE }}
+        run: |
+          [ -n "$OVSX_REGISTRATION_CODE" ] || unset OVSX_REGISTRATION_CODE
+          npx --yes ovsx@1.4.0 publish "$VSIX" --trusted-publishing --skip-duplicate
 
       - name: GitHub release
         if: ${{ !cancelled() }}
