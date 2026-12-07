@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Double-click on a file in the changes tree opens its diff again; double-click on a commit (all changes) and on a
+  branch (show only this branch) work reliably
+- Annotate: right-click a line number for Show Commit in Git Log and Show Commit Changes of that line's commit;
+  Ctrl+Alt+Shift+G shows the cursor line's commit in the Git Log
+
 ## 0.5.1 (2026-12-07)
 
 - The graph, branch labels and icons fall back to the theme's chart colors when the Git4Code colors are not

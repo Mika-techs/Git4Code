@@ -1412,11 +1412,8 @@
             selectSingle(i);
         }
         selectionChanged();
-    });
-
-    $('logSpacer').addEventListener('dblclick', e => {
-        const rowEl = e.target.closest('.log-row');
-        if (rowEl) {
+        // double-click (by click count: the rows are re-rendered on the first click, so no 'dblclick' follows)
+        if (e.button === 0 && e.detail === 2 && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
             commitAction('showDiff');
         }
     });
@@ -1765,15 +1762,9 @@
             st.changeFocus = n.idx;
         }
         renderChanges();
-    });
-
-    $('changes').addEventListener('dblclick', e => {
-        const r = e.target.closest('.tree-row');
-        if (!r) {
-            return;
-        }
-        const n = visibleChanges[Number(r.dataset.v)];
-        if (n.kind === 'file') {
+        // double-click: the full diff of the file in an editor. Detected by the click count, since the tree is
+        // re-rendered on the first click and the browser then fires no 'dblclick' for the replaced row.
+        if (e.button === 0 && e.detail === 2 && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
             post({ type: 'openDiff', change: n.ch });
         }
     });
@@ -2130,20 +2121,14 @@
                 scrollToRow(i, true);
                 selectionChanged();
             }
+            // double-click (by click count, see the log rows): show only this branch
+            if (e.detail === 2) {
+                st.filter.branches = [n.ref.name];
+                reload();
+            }
         }
     });
 
-    $('branches').addEventListener('dblclick', e => {
-        const r = e.target.closest('.tree-row');
-        if (!r) {
-            return;
-        }
-        const n = branchRows[Number(r.dataset.b)];
-        if (n.kind === 'item') {
-            st.filter.branches = [n.ref.name];
-            reload();
-        }
-    });
 
     $('branches').addEventListener('contextmenu', e => {
         e.preventDefault();

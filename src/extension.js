@@ -1391,6 +1391,27 @@ class Annotator {
     }
 
     /** The line's commit and where it came from, as passed to the hover commands. */
+    /** The commit ref of an annotated line: from the line number menu ({lineNumber, uri}) or the cursor line. */
+    refAt(arg) {
+        const uri = arg && arg.uri ? arg.uri : null;
+        const ed = uri ? vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === uri.toString())
+            : vscode.window.activeTextEditor;
+        if (!ed) {
+            return null;
+        }
+        const entry = this.docs.get(ed.document.uri.toString());
+        if (!entry) {
+            return null;
+        }
+        const line = arg && arg.lineNumber ? arg.lineNumber - 1 : ed.selection.active.line;
+        const a = entry.ann.lines[line];
+        if (!a || !a.hash) {
+            vscode.window.setStatusBarMessage('This line is not committed yet', 3000);
+            return null;
+        }
+        return this.lineRef(entry, line);
+    }
+
     lineRef(entry, i) {
         const a = entry.ann.lines[i];
         if (!a || !a.hash) {
@@ -1615,6 +1636,15 @@ function activate(context) {
             const right = revUri(r.repo, r.hash, r.path);
             await vscode.commands.executeCommand('vscode.diff', left, right,
                 `${path.basename(r.path)} (${short(r.previous)}) ↔ (${short(r.hash)})`, { preview: false });
+        }),
+        // the commit of an annotated line: right-click on the line number (arg {lineNumber, uri}) or the cursor line
+        vscode.commands.registerCommand('git4code.annotateLineShowInLog', arg => {
+            const ref = annotator.refAt(arg);
+            return ref && vscode.commands.executeCommand('git4code.annotateShowInLog', ref);
+        }),
+        vscode.commands.registerCommand('git4code.annotateLineShowCommit', arg => {
+            const ref = annotator.refAt(arg);
+            return ref && vscode.commands.executeCommand('git4code.annotateShowCommit', ref);
         }),
         vscode.commands.registerCommand('git4code.annotateShowCommit', async r => {
             const out = await git.run(r.repo, ['log', '-1', '--format=%P', r.hash]);

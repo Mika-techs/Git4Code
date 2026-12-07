@@ -93,12 +93,12 @@
             },
             {
                 "command": "git4code.push",
-                "title": "Push…",
+                "title": "Push\u2026",
                 "category": "Git4Code"
             },
             {
                 "command": "git4code.updateProject",
-                "title": "Update Project…",
+                "title": "Update Project\u2026",
                 "category": "Git4Code"
             },
             {
@@ -143,7 +143,7 @@
             },
             {
                 "command": "git4code.annotateOptions",
-                "title": "Annotation Options…",
+                "title": "Annotation Options\u2026",
                 "category": "Git4Code"
             },
             {
@@ -153,7 +153,7 @@
             },
             {
                 "command": "git4code.stashChanges",
-                "title": "Stash Changes…",
+                "title": "Stash Changes\u2026",
                 "category": "Git4Code",
                 "icon": "$(archive)"
             },
@@ -173,6 +173,16 @@
                 "title": "Clear Git Console",
                 "category": "Git4Code",
                 "icon": "$(clear-all)"
+            },
+            {
+                "command": "git4code.annotateLineShowInLog",
+                "title": "Show Commit in Git Log",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.annotateLineShowCommit",
+                "title": "Show Commit Changes",
+                "category": "Git4Code"
             }
         ],
         "configuration": {
@@ -322,6 +332,16 @@
                     "command": "git4code.annotateOptions",
                     "when": "git4code.annotated",
                     "group": "1_git4code@3"
+                },
+                {
+                    "command": "git4code.annotateLineShowInLog",
+                    "when": "git4code.annotated",
+                    "group": "1_git4code@2"
+                },
+                {
+                    "command": "git4code.annotateLineShowCommit",
+                    "when": "git4code.annotated",
+                    "group": "1_git4code@3"
                 }
             ],
             "commandPalette": [
@@ -352,6 +372,14 @@
                 {
                     "command": "git4code.annotatePrevious",
                     "when": "git4code.annotated"
+                },
+                {
+                    "command": "git4code.annotateLineShowInLog",
+                    "when": "git4code.annotated"
+                },
+                {
+                    "command": "git4code.annotateLineShowCommit",
+                    "when": "git4code.annotated"
                 }
             ]
         },
@@ -379,6 +407,11 @@
                 "command": "git4code.annotate",
                 "key": "ctrl+alt+shift+a",
                 "when": "editorTextFocus"
+            },
+            {
+                "command": "git4code.annotateLineShowInLog",
+                "key": "ctrl+alt+shift+g",
+                "when": "editorTextFocus && git4code.annotated"
             }
         ],
         "colors": [
