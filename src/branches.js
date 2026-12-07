@@ -14,18 +14,20 @@ function trackArgs(local, remoteBranch) {
 }
 
 /**
- * Fast-forward a local branch from its upstream. The current branch is pulled (--ff-only), any other is
- * updated without checkout by fetching into it (git refuses a non-fast-forward).
+ * Git commands (run in order) that fast-forward a local branch from its upstream, or null without one.
+ * The current branch is fetched and fast-forwarded to its remote-tracking branch; not pulled, because pull merges
+ * whatever FETCH_HEAD marks for merge, and a concurrent fetch (VS Code's git.autofetch) can leave several such lines.
+ * Any other branch is updated without checkout by fetching into it (git refuses a non-fast-forward).
  * up: {remote, remoteRef} as `%(upstream:remotename)` / `%(upstream:remoteref)` give them.
  */
-function updateArgs(local, up, isCurrent) {
-    if (isCurrent) {
-        return ['pull', '--ff-only'];
-    }
+function updateCommands(local, up, isCurrent) {
     if (!up || !up.remote || !up.remoteRef) {
         return null;
     }
-    return ['fetch', up.remote, `${up.remoteRef}:refs/heads/${local}`];
+    if (isCurrent) {
+        return [['fetch', '--no-write-fetch-head', up.remote], ['merge', '--ff-only', `${local}@{upstream}`]];
+    }
+    return [['fetch', '--no-write-fetch-head', up.remote, `${up.remoteRef}:refs/heads/${local}`]];
 }
 
 async function upstreamOf(cwd, local) {
@@ -139,4 +141,4 @@ function dropLocalCommitsArgs(local, remote) {
     return ['checkout', '-B', local, '--track', remote];
 }
 
-module.exports = { compareBranches, remoteCheckoutPlan, localOnlyCommits, dropLocalCommitsArgs, trackArgs, updateArgs, upstreamOf, trackCandidates, computeMyBranches, defaultBranch, myBranches };
+module.exports = { compareBranches, remoteCheckoutPlan, localOnlyCommits, dropLocalCommitsArgs, trackArgs, updateCommands, upstreamOf, trackCandidates, computeMyBranches, defaultBranch, myBranches };

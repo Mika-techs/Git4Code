@@ -9,6 +9,12 @@ const git = require('../src/git');
 const branches = require('../src/branches');
 const tree = require('../media/branchtree');
 
+async function runAll(cwd, commands) {
+    for (const args of commands) {
+        await git.run(cwd, args);
+    }
+}
+
 function repo(dir) {
     dir = dir || fs.mkdtempSync(path.join(os.tmpdir(), 'git4code-test-'));
     const g = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_DATE: '1700000000 +0000', GIT_COMMITTER_DATE: '1700000000 +0000' } }).trim();
@@ -124,10 +130,12 @@ test('compare range swaps sides', () => {
 
 test('track and update command construction', () => {
     assert.deepStrictEqual(branches.trackArgs('feat', 'origin/feat'), ['branch', '--set-upstream-to=origin/feat', 'feat']);
-    assert.deepStrictEqual(branches.updateArgs('main', { remote: 'origin', remoteRef: 'refs/heads/main' }, true), ['pull', '--ff-only']);
-    assert.deepStrictEqual(branches.updateArgs('dev', { remote: 'origin', remoteRef: 'refs/heads/develop' }, false),
-        ['fetch', 'origin', 'refs/heads/develop:refs/heads/dev']);
-    assert.strictEqual(branches.updateArgs('dev', { remote: '', remoteRef: '' }, false), null);
+    assert.deepStrictEqual(branches.updateCommands('main', { remote: 'origin', remoteRef: 'refs/heads/main' }, true),
+        [['fetch', '--no-write-fetch-head', 'origin'], ['merge', '--ff-only', 'main@{upstream}']]);
+    assert.deepStrictEqual(branches.updateCommands('dev', { remote: 'origin', remoteRef: 'refs/heads/develop' }, false),
+        [['fetch', '--no-write-fetch-head', 'origin', 'refs/heads/develop:refs/heads/dev']]);
+    assert.strictEqual(branches.updateCommands('dev', { remote: '', remoteRef: '' }, false), null);
+    assert.strictEqual(branches.updateCommands('main', { remote: '', remoteRef: '' }, true), null);
     assert.deepStrictEqual(branches.trackCandidates('b', ['origin/a', 'origin/HEAD', 'up/b', 'origin/b']), ['origin/b', 'up/b', 'origin/a']);
 });
 
@@ -192,12 +200,13 @@ test('update selected fast-forwards a branch that is not checked out', async () 
     // dev is not checked out in b: fetch into it
     const up = await branches.upstreamOf(b.dir, 'dev');
     assert.deepStrictEqual(up, { remote: 'origin', remoteRef: 'refs/heads/dev' });
-    await git.run(b.dir, branches.updateArgs('dev', up, false));
+    await runAll(b.dir, branches.updateCommands('dev', up, false));
     assert.strictEqual(b.g('rev-parse', 'dev'), devTip);
     assert.strictEqual(b.g('symbolic-ref', '--short', 'HEAD'), 'main');
 
-    // main is current: pull --ff-only
-    await git.run(b.dir, branches.updateArgs('main', await branches.upstreamOf(b.dir, 'main'), true));
+    // main is current: fetch + merge --ff-only, FETCH_HEAD with several branches for merge (concurrent fetch) ignored
+    fs.writeFileSync(path.join(b.dir, '.git', 'FETCH_HEAD'), `${devTip}\t\tbranch 'dev' of origin\n${mainTip}\t\tbranch 'main' of origin\n`);
+    await runAll(b.dir, branches.updateCommands('main', await branches.upstreamOf(b.dir, 'main'), true));
     assert.strictEqual(b.g('rev-parse', 'HEAD'), mainTip);
 
     // a diverged branch is refused, not merged
@@ -209,7 +218,7 @@ test('update selected fast-forwards a branch that is not checked out', async () 
     a.write('g.txt', '3\n');
     a.commit('dev three');
     a.g('push', '-q', 'origin', 'dev');
-    await assert.rejects(git.run(b.dir, branches.updateArgs('dev', up, false)));
+    await assert.rejects(runAll(b.dir, branches.updateCommands('dev', up, false)));
 
     // track branch
     b.g('branch', '-q', 'solo');

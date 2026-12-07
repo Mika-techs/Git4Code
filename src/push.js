@@ -91,8 +91,27 @@ function updateArgs(mode) {
     return ['pull', mode === 'merge' ? '--no-rebase' : '--rebase', '--autostash'];
 }
 
+/** Integrates the already fetched upstream; without an argument git picks @{upstream} (rebase with --fork-point, like pull). */
+function integrateArgs(mode) {
+    return mode === 'merge' ? ['merge', '--autostash', '--no-edit'] : ['rebase', '--autostash'];
+}
+
+/**
+ * `git pull` integrates whatever FETCH_HEAD marks for merge. A fetch running at the same time (VS Code's git.autofetch)
+ * writes FETCH_HEAD too and leaves several such lines: "Cannot rebase onto multiple branches". So fetch without
+ * touching FETCH_HEAD and integrate the remote-tracking branch; plain pull only when there is none.
+ */
 async function update(cwd, mode) {
-    return git.run(cwd, updateArgs(mode));
+    const branch = (await git.run(cwd, ['branch', '--show-current'])).trim();
+    const up = branch ? await upstreamOf(cwd, branch) : null;
+    if (!up) {
+        return git.run(cwd, updateArgs(mode));
+    }
+    await git.run(cwd, ['fetch', '--no-write-fetch-head', up.remote]);
+    if (!await refExists(cwd, `${branch}@{upstream}`)) {
+        return git.run(cwd, updateArgs(mode));
+    }
+    return git.run(cwd, integrateArgs(mode));
 }
 
 /**
@@ -108,4 +127,4 @@ async function parentChanges(cwd, hash, parents, parentIndex) {
     return changes.map(ch => ({ ...ch, commits: [hash] }));
 }
 
-module.exports = { remotes, upstreamOf, outgoing, pushInfo, pushArgs, push, updateArgs, update, parentChanges, parseCommits };
+module.exports = { remotes, upstreamOf, outgoing, pushInfo, pushArgs, push, updateArgs, integrateArgs, update, parentChanges, parseCommits };

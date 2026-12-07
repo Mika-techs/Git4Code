@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Update Project (Ctrl+T) and Update on the current branch no longer fail with "Cannot rebase onto multiple
+  branches" when VS Code's git autofetch runs at the same time
+
 ## 0.5.2 (2026-12-07)
 
 - Double-click on a file in the changes tree opens its diff again; double-click on a commit (all changes) and on a

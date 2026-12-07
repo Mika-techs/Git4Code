@@ -1090,14 +1090,18 @@ class GitLogView {
             case 'mergeIntoCurrent':
                 return this.write(`Merge ${name} into ${current}`, () => git.run(cwd, ['merge', '--no-edit', name]));
             case 'pull':
-                return this.write('Update', () => git.run(cwd, ['pull', '--rebase', '--autostash']));
+                return this.write('Update', () => pushLib.update(cwd, 'rebase'));
             case 'updateSelected': {
                 const up = await branchesLib.upstreamOf(cwd, name);
-                const args = branchesLib.updateArgs(name, up, name === current);
-                if (!args) {
+                const commands = branchesLib.updateCommands(name, up, name === current);
+                if (!commands) {
                     return vscode.window.showWarningMessage(`${name} has no upstream branch. Use Track Branch first.`);
                 }
-                return this.write(`Update ${name}`, () => git.run(cwd, args));
+                return this.write(`Update ${name}`, async () => {
+                    for (const args of commands) {
+                        await git.run(cwd, args);
+                    }
+                });
             }
             case 'track': {
                 if (!this.refInfo) {

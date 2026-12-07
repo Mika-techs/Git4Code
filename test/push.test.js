@@ -155,6 +155,20 @@ test('update project via rebase: linear history, local changes kept', async () =
     assert.strictEqual(fs.readFileSync(path.join(a.dir, 'a.txt'), 'utf8'), 'uncommitted\n');
 });
 
+test('integrateArgs for merge and rebase', () => {
+    assert.deepStrictEqual(push.integrateArgs('merge'), ['merge', '--autostash', '--no-edit']);
+    assert.deepStrictEqual(push.integrateArgs('rebase'), ['rebase', '--autostash']);
+});
+
+test('update project ignores a FETCH_HEAD with several branches marked for merge (concurrent fetch)', async () => {
+    const { a, theirs } = diverge();
+    const head = a.g('rev-parse', 'HEAD');
+    fs.writeFileSync(path.join(a.dir, '.git', 'FETCH_HEAD'),
+        `${theirs}\t\tbranch 'main' of origin\n${head}\t\tbranch 'main' of origin\n`);
+    await push.update(a.dir, 'rebase');
+    assert.deepStrictEqual(a.g('log', '-1', '--format=%P').split(' '), [theirs]);
+});
+
 test('update project via merge: merge commit, local changes kept', async () => {
     const { a, theirs, mine } = diverge();
     await push.update(a.dir, 'merge');
