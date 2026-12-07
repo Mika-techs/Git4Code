@@ -18,6 +18,9 @@ editor. It also brings a stash view, a console of every git command it runs and 
 gutter. It is inspired by the Git tool window of the JetBrains IDEs, works with any color theme and needs nothing
 but `git` on the `PATH`.
 
+Install it from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=mika-techs.git4code)
+or [Open VSX](https://open-vsx.org/extension/mika-techs/git4code).
+
 ## Example
 
 ![The Git Log tab: branches, commit graph, two selected commits with their merged changes and a diff preview](docs/images/screenshot.png)

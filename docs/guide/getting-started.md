@@ -9,12 +9,15 @@
 
 ## Install
 
-Git4Code isn't on the Marketplace yet. Build the package yourself (see [Building and testing](development.md)) or
-download a `.vsix` from the GitHub releases, then:
+From the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=mika-techs.git4code), or for
+VSCodium, Cursor and other editors from [Open VSX](https://open-vsx.org/extension/mika-techs/git4code): search for
+**Git4Code** in the Extensions view, or run
 
 ```sh
-code --install-extension git4code-0.5.0.vsix
+code --install-extension mika-techs.git4code
 ```
+
+Each [GitHub release](https://github.com/Mika-techs/Git4Code/releases) also has the `.vsix`.
 
 ## First steps
 

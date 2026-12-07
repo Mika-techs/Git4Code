@@ -2,8 +2,8 @@
     "name": "git4code",
     "displayName": "Git4Code",
     "description": "A full Git tool window for VS Code: branch tree, commit graph, filters, multi-commit selection with merged diffs, interactive rebase, push/update dialogs, stash, git console and blame annotations.",
-    "version": "0.5.0",
-    "publisher": "mika",
+    "version": "0.5.0-dev",
+    "publisher": "mika-techs",
     "license": "MIT",
     "engines": {
         "vscode": "^1.95.0"

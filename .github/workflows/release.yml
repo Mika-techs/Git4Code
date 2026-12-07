@@ -1,0 +1,142 @@
+# Releases the extension. main carries the next version with a -dev suffix (e.g. 0.5.0-dev); the workflow releases it
+# without the suffix (commit and tag v0.5.0), then sets the next development version (0.5.1-dev, or the one entered)
+# and publishes the released .vsix to the VS Code Marketplace and Open VSX with trusted publishing (OIDC, no stored
+# tokens).
+#
+# Both registries trust this workflow by its file name (release.yml) and the "release" environment, see Trusted
+# Publishing on https://marketplace.visualstudio.com/manage/publishers/mika-techs and
+# https://open-vsx.org/user-settings/trusted-publishers.
+#
+# A failed publish job can be re-run on its own ("Re-run failed jobs"): it publishes the .vsix built by the release job
+# and skips a registry that already has the version.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      next:
+        description: Next development version without -dev, defaults to the next patch version
+        type: string
+        required: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: version
+        name: Determine versions
+        env:
+          NEXT: ${{ inputs.next }}
+        run: |
+          current=$(node -p "require('./package.json').version")
+          if [[ "$current" != *-dev ]]; then
+            echo "::error::package.json has version $current, expected a -dev version"
+            exit 1
+          fi
+          release=${current%-dev}
+          next=${NEXT%-dev}
+          if [[ -z "$next" ]]; then
+            IFS=. read -r major minor patch <<< "$release"
+            next="$major.$minor.$((patch + 1))"
+          fi
+          if [[ ! "$next" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || "$next" == "$release" \
+              || "$(printf '%s\n%s\n' "$release" "$next" | sort -V | tail -1)" != "$next" ]]; then
+            echo "::error::Next version '$next' must be a version x.y.z above $release"
+            exit 1
+          fi
+          echo "Releasing $release, next development version $next-dev"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "next=$next-dev" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Test
+        run: |
+          git config --global user.name 'CI'
+          git config --global user.email 'ci@example.com'
+          git config --global init.defaultBranch main
+          node --test test/*.test.js
+
+      - name: Package
+        env:
+          VERSION: ${{ steps.version.outputs.release }}
+        run: |
+          if ! grep -qx '## Unreleased' CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## Unreleased' section"
+            exit 1
+          fi
+          sed -i "s/^## Unreleased\$/## $VERSION ($(date -u +%F))/" CHANGELOG.md
+          npm pkg set version="$VERSION"
+          npx --yes @vscode/vsce@4.1.1 package --out "git4code-$VERSION.vsix"
+
+      - name: Commit, tag and push
+        env:
+          VERSION: ${{ steps.version.outputs.release }}
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Release $VERSION" package.json CHANGELOG.md
+          git tag -a "v$VERSION" -m "Git4Code $VERSION"
+          npm pkg set version="$NEXT"
+          sed -i '0,/^## /s//## Unreleased\n\n## /' CHANGELOG.md
+          git commit -m "Prepare $NEXT" package.json CHANGELOG.md
+          git push --atomic origin HEAD:main "v$VERSION"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: git4code-${{ steps.version.outputs.release }}.vsix
+          if-no-files-found: error
+
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+      VSIX: git4code-${{ needs.release.outputs.version }}.vsix
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: v${{ needs.release.outputs.version }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+
+      - name: Publish to the VS Code Marketplace
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "$VSIX" --skip-duplicate
+
+      - name: Publish to Open VSX
+        if: ${{ !cancelled() }}
+        run: npx --yes ovsx@1.4.0 publish "$VSIX" --trusted-publishing --skip-duplicate
+
+      - name: GitHub release
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "v$VERSION" >/dev/null 2>&1 \
+            || gh release create "v$VERSION" "$VSIX" --title "Git4Code $VERSION" --notes "See CHANGELOG.md."

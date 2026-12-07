@@ -3,3 +3,4 @@ docs/**
 harness/**
 .git/**
 *.vsix
+.github/**

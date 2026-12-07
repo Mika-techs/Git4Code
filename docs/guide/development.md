@@ -25,3 +25,10 @@ The tests need Node 18 or newer and `git` on the `PATH`.
 | `test/` | `node:test` suites, one per area |
 
 Everything outside `src/extension.js` and the view providers runs without VS Code, which is what the tests use.
+
+## Releasing
+
+`main` carries the next version with a `-dev` suffix. Run the **Release** workflow (Actions → Release → Run
+workflow): it tests, packages and tags `v<version>`, moves `main` to the next `-dev` version, and publishes the `.vsix`
+to the VS Code Marketplace, Open VSX and a GitHub release. Both registries trust the workflow (trusted publishing),
+no tokens are stored. Add the changes of a release under `## Unreleased` in `CHANGELOG.md` before running it.
