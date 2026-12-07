@@ -1,0 +1,66 @@
+/* Merge, Rebase, Conflicts and Git Remotes dialogs (media/dialogs.js); builds on .modal and .btn of log.css */
+.modal.merge-dialog, .modal.rebase-options-dialog { width: min(640px, 94vw); }
+.modal.conflicts-dialog { width: min(860px, 96vw); height: min(480px, calc(100vh - 16px)); }
+.modal.remotes-dialog { width: min(760px, 96vw); }
+/* the log is often a short bottom panel: the dialog never gets taller than it, its options scroll */
+.modal.dlg { max-height: calc(100vh - 16px); min-height: 0; }
+.modal.dlg .dlg-opts { flex: 1; min-height: 0; overflow: auto; }
+.modal.dlg h3, .modal.dlg .btns, .modal.dlg .dlg-row { flex: none; }
+
+.dlg-row { display: flex; align-items: center; gap: 8px; }
+.dlg-label { width: 64px; flex: none; color: var(--muted); }
+.dlg-ref { flex: 1; display: flex; }
+.dlg .dlg-input { flex: 1; margin: 0; width: auto; }
+.dlg .dlg-input:disabled { opacity: 0.5; }
+.dlg-opts { display: flex; flex-direction: column; gap: 5px; }
+.dlg-opts .group-title, .rm-form .group-title { color: var(--muted); font-size: 11px; text-transform: uppercase; margin-top: 4px; }
+.dlg-opt { display: flex; align-items: center; gap: 6px; }
+.dlg-opt .desc {
+    color: var(--muted);
+    font-size: 12px;
+    margin-left: auto;
+    padding-left: 12px;
+    white-space: nowrap;
+    font-family: var(--vscode-editor-font-family);
+}
+.dlg-opt:has(input:disabled) { opacity: 0.5; }
+.dlg-sub { display: flex; padding-left: 22px; }
+.dlg-opts .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.dlg-opts textarea { min-height: 48px; flex: none; }
+.dlg-opts textarea:disabled { opacity: 0.5; }
+
+/* file and remote lists with buttons on the right */
+.cf-title { color: var(--muted); }
+.cf-body { flex: 1; min-height: 0; display: flex; gap: 10px; }
+.remotes-dialog .cf-body { min-height: 60px; max-height: 320px; }
+.cf-list { flex: 1; overflow: auto; outline: none; border: 1px solid var(--border); }
+.cf-side { display: flex; flex-direction: column; gap: 6px; width: 130px; flex: none; }
+.cf-side .btn { text-align: left; }
+.cf-row {
+    display: flex;
+    align-items: center;
+    height: var(--row);
+    padding: 0 8px;
+    gap: 8px;
+    white-space: nowrap;
+    cursor: default;
+}
+.cf-row:not(.cf-head):hover { background: var(--hover); }
+.cf-row.sel { background: var(--sel-inactive); }
+.cf-list:focus .cf-row.sel { background: var(--sel); color: var(--sel-fg); }
+.cf-head { position: sticky; top: 0; background: var(--vscode-editorWidget-background, var(--bg)); color: var(--muted); font-size: 12px; }
+.cf-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 8px; }
+.cf-name .desc { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.cf-state { width: 160px; flex: none; overflow: hidden; text-overflow: ellipsis; }
+.cf-head .cf-state { font-weight: normal; }
+.st-modified { color: var(--c-mod); }
+.st-added { color: var(--c-add); }
+.st-deleted { color: var(--c-del); }
+.cf-list .empty { padding: 8px; color: var(--muted); }
+.cf-foot .cf-abort { margin-right: auto; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+.rm-name-col { width: 140px; flex: none; overflow: hidden; text-overflow: ellipsis; }
+.rm-url-col { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 10px; }
+.rm-url-col .desc { color: var(--muted); font-size: 12px; }
+.rm-form { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); padding-top: 8px; }

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Branches… (Ctrl+Shift+` in the Git Log, or the branch icon in its title bar) opens a searchable popup with the
+  recent, local and remote branches and tags, their actions, Update Project, Push, New Branch and Checkout Tag or
+  Revision.
+- New Merge… and Rebase… dialogs with options: `--no-ff`, `--ff-only`, `--squash`, `--no-commit`, a commit message,
+  rebasing another branch, `--onto`, `--root` and `--rebase-merges`.
+- A merge, rebase, cherry-pick, revert or patch that stops with conflicts opens the Conflicts dialog: Accept Yours,
+  Accept Theirs, Merge… in the merge editor, Mark Resolved, and Continue or Abort the operation.
+- Manage Remotes… adds, renames, edits, removes and fetches remotes.
+- Apply Patch… (also on .patch/.diff files in the Explorer) and Apply Patch from Clipboard apply all or some files of
+  a patch to the working tree, with a three-way merge when it does not apply cleanly.
+
 ## 0.5.4 (2026-12-07)
 
 - The diff preview can be hidden from a Show Diff Preview toggle in the Git Log toolbar or the ✕ in its header,

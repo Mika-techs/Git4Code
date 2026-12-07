@@ -141,4 +141,66 @@ function dropLocalCommitsArgs(local, remote) {
     return ['checkout', '-B', local, '--track', remote];
 }
 
-module.exports = { compareBranches, remoteCheckoutPlan, localOnlyCommits, dropLocalCommitsArgs, trackArgs, updateCommands, upstreamOf, trackCandidates, computeMyBranches, defaultBranch, myBranches };
+
+/**
+ * The local branches checked out most recently (newest first), from `git reflog --format=%gs`:
+ * "checkout: moving from a to b" lines. The current branch and branches that no longer exist are left out.
+ */
+function recentBranches(reflogOut, localNames, current, max) {
+    const local = new Set(localNames);
+    const res = [];
+    for (const line of reflogOut.split('\n')) {
+        const m = /^checkout: moving from (.+) to (.+)$/.exec(line.trim());
+        if (!m) {
+            continue;
+        }
+        for (const name of [m[2], m[1]]) {
+            if (name !== current && local.has(name) && !res.includes(name)) {
+                res.push(name);
+            }
+        }
+        if (res.length >= (max || 5)) {
+            break;
+        }
+    }
+    return res.slice(0, max || 5);
+}
+
+async function recent(cwd, localNames, current, max) {
+    const out = await git.run(cwd, ['reflog', '-n', '1000', '--format=%gs', 'HEAD', '--'], { okCodes: [128] }).catch(() => '');
+    return recentBranches(out, localNames, current, max);
+}
+
+/**
+ * The actions of a branch in the Branches popup, as the branch context menu of the log has them.
+ * ref: {type: 'local'|'remote'|'tag', name}; refs: git.refs(). Returns [{label, action}] (actions of branchAction).
+ */
+function popupActions(ref, refs) {
+    const cur = refs.current || 'HEAD';
+    const isCurrent = ref.type === 'local' && ref.name === refs.current;
+    const lb = ref.type === 'local' ? refs.local.find(b => b.name === ref.name) : null;
+    const q = s => `'${s}'`;
+    const items = [];
+    const add = (label, action, when) => {
+        if (when !== false) {
+            items.push({ label, action });
+        }
+    };
+    add('Checkout', 'checkout', !isCurrent);
+    add(`New Branch from ${q(ref.name)}…`, 'newBranchFrom');
+    add(`Checkout and Rebase onto ${q(cur)}`, 'checkoutAndRebase', !isCurrent && ref.type === 'local' && !!refs.current);
+    add(`Compare with ${q(cur)}`, 'compareWithCurrent', !isCurrent);
+    add('Show Diff with Working Tree', 'showDiffWithWorkingTree');
+    add(`Rebase ${q(cur)} onto ${q(ref.name)}`, 'rebaseCurrentOnto', !isCurrent && ref.type !== 'tag' && !!refs.current);
+    add(`Merge ${q(ref.name)} into ${q(cur)}`, 'mergeIntoCurrent', !isCurrent && !!refs.current);
+    add('Update', 'pull', isCurrent);
+    add('Update Selected', 'updateSelected', !isCurrent && !!(lb && lb.upstream));
+    add('Push…', 'push', ref.type === 'local');
+    add('Track Branch…', 'track', !!lb && !lb.upstream);
+    add('Push Tag', 'pushTag', ref.type === 'tag');
+    add('Rename…', 'rename', ref.type === 'local');
+    add(ref.type === 'tag' ? 'Delete Tag' : 'Delete', 'delete', !isCurrent);
+    return items;
+}
+
+module.exports = { recentBranches, recent, popupActions, compareBranches, remoteCheckoutPlan, localOnlyCommits, dropLocalCommitsArgs, trackArgs, updateCommands, upstreamOf, trackCandidates, computeMyBranches, defaultBranch, myBranches };

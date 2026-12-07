@@ -28,6 +28,9 @@
         return ok;
     }
 
+    // shared with media/dialogs.js
+    window.git4code.dialog = { shell, buttons, dialogOpen };
+
     // ---------- push ----------
     let push = null; // {info, sel, req, ...dom}
 

@@ -34,3 +34,39 @@ the files of the selected commit (double-click for the diff). Options: Push tags
 --autostash`); the choice is remembered. With "Don't show again" the button updates directly with the remembered
 choice; View Options → Update Project Options… (or the command "Update Project (Show Options Dialog)") shows the
 dialog again.
+
+**Branches…** (branch icon in the Git Log title bar, Ctrl+Shift+` in the log, or the command palette): a searchable
+popup with Update Project…, Push…, New Branch…, Checkout Tag or Revision…, then the recently checked out branches
+(from the reflog), local branches (current one checked, favorites first, ↑/↓ against the upstream), remote branches
+and tags. Pick a branch for its actions (Checkout, New Branch from, Compare, Rebase, Merge, Update, Push, Rename,
+Delete, …). While a merge, rebase, cherry-pick or revert is in progress it starts with Resolve Conflicts….
+
+The **…** menu of the Git Log title bar has the dialogs below and Apply Patch.
+
+**Merge…**: merge a branch, tag or revision into the current branch. Options: fast-forward when possible (default),
+always create a merge commit (`--no-ff`), fast-forward only (`--ff-only`), squash (`--squash`, the result is staged,
+not committed), do not commit (`--no-commit`), skip commit hooks (`--no-verify`), allow unrelated histories and a
+commit message. Ctrl+Enter merges.
+
+**Rebase…**: rebase a local branch (default: the current one; another one is checked out first) onto a branch,
+tag or revision (default: the upstream). Options: `--onto` another base, `--root`, keep merge commits
+(`--rebase-merges`) and stash local changes around it (`--autostash`, on by default).
+
+**Resolve Conflicts…**: when a merge, rebase, cherry-pick, revert or Apply Patch stops with conflicts, the Conflicts
+dialog opens on its own (also from the command, the title bar menu or Branches…). It lists the conflicted files with
+what each side did (Modified, Added, Deleted); the columns are named after the sides, e.g. Yours (main) and Theirs
+(feature). In a rebase "Yours" is the branch being rebased onto and "Theirs" the commit being replayed, as git names
+them. Accept Yours / Accept Theirs take that side's version for the selected files (a side that deleted the file
+deletes it); Merge… (or double-click, Enter) opens the file in VS Code's merge editor; Mark Resolved stages files
+fixed by hand (asks when they still contain conflict markers). The list follows changes made elsewhere. When no
+conflict is left, Continue finishes the operation (a rebase may stop again at the next commit). Abort <operation>
+asks first and returns to the state before it.
+
+**Manage Remotes…**: the remotes of the repository with their URLs. Add… (name, URL, fetch right away), Edit…
+(rename, change the URL; double-click or Enter), Remove (asks first; its remote-tracking branches are removed, nothing
+changes on the server; Delete key) and Fetch (`git fetch --prune <remote>`).
+
+**Apply Patch…** (also on `.patch` and `.diff` files in the Explorer) and **Apply Patch from Clipboard**: lists the
+files the patch changes (with added/removed lines) to pick from, then applies them to the working tree. When the
+patch does not apply cleanly it falls back to a three-way merge (`git apply --3way`, the changes are then staged
+too), and conflicts open the Conflicts dialog.

@@ -34,7 +34,8 @@ Revert, Reset, Edit Commit Message, Squash Commits, Interactively Rebase from He
 - [Getting started](docs/guide/getting-started.md): requirements, installation, first steps and keyboard shortcuts
 - [The log](docs/guide/log.md): branches, graph, tabs, several repositories, selecting commits, filters, file and
   line history
-- [Actions](docs/guide/actions.md): commit, branch, tag and file actions, the Push and Update Project dialogs
+- [Actions](docs/guide/actions.md): commit, branch, tag and file actions, the Push and Update Project dialogs, Branches,
+  Merge, Rebase, Conflicts, Manage Remotes and Apply Patch
 - [Rewriting history](docs/guide/rewriting-history.md): interactive rebase, editing messages, squash, fixup and drop
 - [Annotate](docs/guide/annotate.md): blame in the editor gutter, previous revisions and options
 - [Stash and Console](docs/guide/stash-and-console.md): the Stash and Git Console tabs

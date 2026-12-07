@@ -273,3 +273,41 @@ test('checkout of a remote branch: same, fast-forward, local commits dropped or 
     assert.ok(fs.existsSync(path.join(a.dir, 'wip.txt')));
     assert.strictEqual(a.g('rev-parse', '--abbrev-ref', 'main@{upstream}'), 'origin/main');
 });
+
+test('recentBranches takes checked out local branches from the reflog, newest first', () => {
+    const reflog = [
+        'checkout: moving from feature to main',
+        'commit: something',
+        'checkout: moving from gone to feature',
+        'checkout: moving from main to gone',
+        'checkout: moving from fix to main',
+        'checkout: moving from main to a1b2c3d',
+    ].join('\n');
+    assert.deepStrictEqual(branches.recentBranches(reflog, ['main', 'feature', 'fix'], 'main', 5), ['feature', 'fix']);
+    assert.deepStrictEqual(branches.recentBranches(reflog, ['main', 'feature', 'fix'], 'main', 1), ['feature']);
+    assert.deepStrictEqual(branches.recentBranches('', ['main'], 'main'), []);
+});
+
+test('popupActions follow the branch type and the current branch', () => {
+    const refs = { current: 'main', local: [{ name: 'main', upstream: 'origin/main' }, { name: 'topic', upstream: '' }], remote: [], tags: [] };
+    const labels = ref => branches.popupActions(ref, refs).map(a => a.action);
+    assert.deepStrictEqual(labels({ type: 'local', name: 'main' }),
+        ['newBranchFrom', 'showDiffWithWorkingTree', 'pull', 'push', 'rename']);
+    assert.deepStrictEqual(labels({ type: 'local', name: 'topic' }),
+        ['checkout', 'newBranchFrom', 'checkoutAndRebase', 'compareWithCurrent', 'showDiffWithWorkingTree', 'rebaseCurrentOnto',
+            'mergeIntoCurrent', 'push', 'track', 'rename', 'delete']);
+    assert.deepStrictEqual(labels({ type: 'tag', name: 'v1' }),
+        ['checkout', 'newBranchFrom', 'compareWithCurrent', 'showDiffWithWorkingTree', 'mergeIntoCurrent', 'pushTag', 'delete']);
+    assert.strictEqual(branches.popupActions({ type: 'remote', name: 'origin/x' }, refs)[0].label, 'Checkout');
+});
+
+test('recent reads the reflog of a repository', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'git4code-recent-'));
+    const g = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    g('init', '-q', '-b', 'main');
+    g('-c', 'user.name=T', '-c', 'user.email=t@e', 'commit', '-q', '--allow-empty', '-m', 'init');
+    g('checkout', '-q', '-b', 'a');
+    g('checkout', '-q', '-b', 'b');
+    g('checkout', '-q', 'main');
+    assert.deepStrictEqual(await branches.recent(dir, ['main', 'a', 'b'], 'main', 5), ['b', 'a']);
+});

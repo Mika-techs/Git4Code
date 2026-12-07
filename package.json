@@ -183,6 +183,42 @@
                 "command": "git4code.annotateLineShowCommit",
                 "title": "Show Commit Changes",
                 "category": "Git4Code"
+            },
+            {
+                "command": "git4code.branches",
+                "title": "Branches…",
+                "category": "Git4Code",
+                "icon": "$(git-branch)"
+            },
+            {
+                "command": "git4code.merge",
+                "title": "Merge…",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.rebase",
+                "title": "Rebase…",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.resolveConflicts",
+                "title": "Resolve Conflicts…",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.manageRemotes",
+                "title": "Manage Remotes…",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.applyPatch",
+                "title": "Apply Patch…",
+                "category": "Git4Code"
+            },
+            {
+                "command": "git4code.applyPatchFromClipboard",
+                "title": "Apply Patch from Clipboard",
+                "category": "Git4Code"
             }
         ],
         "configuration": {
@@ -274,6 +310,41 @@
                     "command": "git4code.consoleClear",
                     "when": "view == git4code.console",
                     "group": "navigation"
+                },
+                {
+                    "command": "git4code.branches",
+                    "when": "view == git4code.log",
+                    "group": "navigation@0"
+                },
+                {
+                    "command": "git4code.merge",
+                    "when": "view == git4code.log",
+                    "group": "1_branch@1"
+                },
+                {
+                    "command": "git4code.rebase",
+                    "when": "view == git4code.log",
+                    "group": "1_branch@2"
+                },
+                {
+                    "command": "git4code.resolveConflicts",
+                    "when": "view == git4code.log",
+                    "group": "1_branch@3"
+                },
+                {
+                    "command": "git4code.manageRemotes",
+                    "when": "view == git4code.log",
+                    "group": "2_remote@1"
+                },
+                {
+                    "command": "git4code.applyPatch",
+                    "when": "view == git4code.log",
+                    "group": "3_patch@1"
+                },
+                {
+                    "command": "git4code.applyPatchFromClipboard",
+                    "when": "view == git4code.log",
+                    "group": "3_patch@2"
                 }
             ],
             "explorer/context": [
@@ -281,6 +352,11 @@
                     "command": "git4code.fileHistory",
                     "when": "!explorerResourceIsRoot",
                     "group": "7_git@1"
+                },
+                {
+                    "command": "git4code.applyPatch",
+                    "when": "resourceExtname == .patch || resourceExtname == .diff",
+                    "group": "7_git@2"
                 }
             ],
             "editor/context": [
@@ -412,6 +488,12 @@
                 "command": "git4code.annotateLineShowInLog",
                 "key": "ctrl+alt+shift+g",
                 "when": "editorTextFocus && git4code.annotated"
+            },
+            {
+                "command": "git4code.branches",
+                "key": "ctrl+shift+`",
+                "mac": "cmd+shift+`",
+                "when": "focusedView == git4code.log"
             }
         ],
         "colors": [

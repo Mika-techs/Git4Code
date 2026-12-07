@@ -13,6 +13,8 @@ const { syncMarkers } = require('./markers');
 const filters = require('../media/filters');
 const rebaseLib = require('./rebase');
 const rebaseActions = require('./rebase-actions');
+const actions = require('./actions');
+const mergeLib = require('./merge');
 const { StashView } = require('./stash');
 const { ConsoleView } = require('./console');
 const multi = require('./multirepo');
@@ -241,7 +243,7 @@ class GitLogView {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${view.webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; font-src ${view.webview.cspSource};">
 <link rel="stylesheet" href="${u('log.css')}"><link rel="stylesheet" href="${u('push.css')}">
 <link rel="stylesheet" href="${u('filters.css')}">
-<link rel="stylesheet" href="${u('rebase.css')}"></head><body>
+<link rel="stylesheet" href="${u('rebase.css')}"><link rel="stylesheet" href="${u('dialogs.css')}"></head><body>
 <div id="app"></div>
 <script nonce="${nonce}" src="${u('graph.js')}"></script>
 <script nonce="${nonce}" src="${u('branchtree.js')}"></script>
@@ -252,6 +254,7 @@ class GitLogView {
 <script nonce="${nonce}" src="${u('log.js')}"></script>
 <script nonce="${nonce}" src="${u('push.js')}"></script>
 <script nonce="${nonce}" src="${u('rebase.js')}"></script>
+<script nonce="${nonce}" src="${u('dialogs.js')}"></script>
 </body></html>`;
         view.webview.onDidReceiveMessage(m => this.onMessage(m).catch(e => this.showError(e)));
         view.onDidChangeVisibility(() => {
@@ -294,6 +297,9 @@ class GitLogView {
                 }
             }
             return pushView.onMessage(await this.at(repo || cwd), m);
+        }
+        if (actions.handles(m.type)) {
+            return actions.onMessage(await this.at(m.repo || cwd), m);
         }
         switch (m.type) {
             case 'ready':
@@ -340,6 +346,10 @@ class GitLogView {
                 return this.toolbarAction(m.action, m.repo);
             case 'messageResult':
                 return this.resolvePrompt(m.id, m.value);
+            case 'openBranches': {
+                const repo = await this.pickRepo(m.hint, 'Branches: repository');
+                return repo ? actions.branchesPopup(await this.at(repo)) : undefined;
+            }
             case 'setFavorites':
                 return this.saveFavorites(m.repo, m.favorites);
             case 'loadMyBranches':
@@ -676,7 +686,12 @@ class GitLogView {
             return res;
         } catch (e) {
             const stopped = await this.operationInProgress();
-            if (stopped) {
+            const unresolved = await mergeLib.conflicts(this.repoRoot).catch(() => []);
+            if (unresolved.length) {
+                // like IntelliJ: an operation that stops with conflicts opens the Conflicts dialog
+                vscode.window.showWarningMessage(`${title} stopped with conflicts in ${unresolved.length} file${unresolved.length === 1 ? '' : 's'}.`);
+                actions.openConflicts(this).catch(err => this.showError(err));
+            } else if (stopped) {
                 const choice = await vscode.window.showErrorMessage(
                     `${title} stopped: ${e.message}`, { modal: false }, 'Open Source Control', `Abort ${stopped}`);
                 if (choice === 'Open Source Control') {
@@ -697,25 +712,8 @@ class GitLogView {
         }
     }
 
-    async operationInProgress() {
-        const gitDir = (await git.run(this.repoRoot, ['rev-parse', '--git-dir']).catch(() => '')).trim();
-        if (!gitDir) {
-            return null;
-        }
-        const d = path.resolve(this.repoRoot, gitDir);
-        if (fs.existsSync(path.join(d, 'rebase-merge')) || fs.existsSync(path.join(d, 'rebase-apply'))) {
-            return 'rebase';
-        }
-        if (fs.existsSync(path.join(d, 'CHERRY_PICK_HEAD'))) {
-            return 'cherry-pick';
-        }
-        if (fs.existsSync(path.join(d, 'REVERT_HEAD'))) {
-            return 'revert';
-        }
-        if (fs.existsSync(path.join(d, 'MERGE_HEAD'))) {
-            return 'merge';
-        }
-        return null;
+    operationInProgress() {
+        return mergeLib.operationInProgress(this.repoRoot);
     }
 
     async confirm(message, detail, action) {
@@ -1722,6 +1720,28 @@ function activate(context) {
             await view.show();
             view.post({ type: 'focusSearch' });
         }),
+    );
+    registerActions(context, view);
+}
+
+// Branches popup, Merge…, Rebase…, Resolve Conflicts…, Manage Remotes…, Apply Patch… (src/actions.js)
+function registerActions(context, view) {
+    // runs fn on the repository of a file, or the one shown in the log (asks in the combined log)
+    const inRepo = (placeHolder, fn) => async uri => {
+        const hint = uri && uri.fsPath && uri.scheme === 'file' ? view.repoFor(uri.fsPath) : null;
+        const repo = await view.pickRepo(hint, placeHolder);
+        return repo ? fn(await view.at(repo), uri) : undefined;
+    };
+    const ref = arg => (arg && typeof arg === 'object' && arg.name ? arg.name : undefined);
+    context.subscriptions.push(
+        vscode.commands.registerCommand('git4code.branches', inRepo('Branches: repository', v => actions.branchesPopup(v))),
+        vscode.commands.registerCommand('git4code.merge', (arg) => inRepo('Merge: repository', v => actions.openMerge(v, ref(arg)))()),
+        vscode.commands.registerCommand('git4code.rebase', (arg) => inRepo('Rebase: repository', v => actions.openRebase(v, ref(arg)))()),
+        vscode.commands.registerCommand('git4code.resolveConflicts', inRepo('Resolve Conflicts: repository', v => actions.openConflicts(v))),
+        vscode.commands.registerCommand('git4code.manageRemotes', inRepo('Manage Remotes: repository', v => actions.openRemotes(v))),
+        vscode.commands.registerCommand('git4code.applyPatch', inRepo('Apply Patch: repository',
+            (v, uri) => actions.applyPatch(v, uri && uri.fsPath ? uri : undefined))),
+        vscode.commands.registerCommand('git4code.applyPatchFromClipboard', inRepo('Apply Patch: repository', v => actions.applyPatch(v, 'clipboard'))),
     );
 }
 

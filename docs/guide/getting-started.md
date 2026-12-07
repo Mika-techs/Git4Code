@@ -47,6 +47,7 @@ numbers and choose **Annotate with Git Blame** (see [Annotate](annotate.md)).
 | F5 | log | refresh |
 | Ctrl+T | log | Update Project… |
 | Ctrl+Shift+K | log | Push… |
+| Ctrl+Shift+` | log | Branches… |
 | F4 | changes | open the file |
 | F7 / Shift+F7 | diff preview | next / previous difference |
 | Ctrl+Alt+Shift+A | editor | toggle the blame annotations |

@@ -10,8 +10,8 @@ Marketplace and Open VSX. User docs live in `docs/guide/`, the code layout in `d
   bundler.
 - `src/` runs in the extension host, `media/` runs in the webviews. They talk through `postMessage` /
   `onDidReceiveMessage` (see `onMessage` in `src/extension.js`).
-- Only `src/extension.js`, `src/rebase-actions.js` and the view providers (`push-view.js`, `stash.js`, `console.js`)
-  may `require('vscode')`.
+- Only `src/extension.js`, `src/rebase-actions.js`, `src/actions.js` and the view providers (`push-view.js`,
+  `stash.js`, `console.js`) may `require('vscode')`.
   Everything else must run in plain Node, because the tests load it without VS Code.
 - `media/graph.js` is shared: the webview loads it as a script, the tests `require` it. Keep its UMD-style export.
 - VS Code engine `^1.95.0`; only use APIs available there.
