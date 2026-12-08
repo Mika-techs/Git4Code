@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.6 (2026-12-08)
 
 - The file trees (Changes, Stash, Push dialog, Paths filter) show the icons of the file icon theme, as the Explorer
   does, instead of one generic file icon.
