@@ -1688,13 +1688,13 @@
             const indent = 4 + n.depth * 14;
             if (n.kind === 'dir') {
                 const open = !st.collapsedDirs.has(n.path);
-                html += `<div class="tree-row" data-v="${vi}" style="padding-left:${indent}px"><span class="tw">${open ? '▼' : '▶'}</span><span class="ic">${ICON.folder}</span><span class="name">${esc(n.label)}</span><span class="desc">${n.count} file${n.count === 1 ? '' : 's'}</span></div>`;
+                html += `<div class="tree-row" data-v="${vi}" style="padding-left:${indent}px"><span class="tw">${open ? '▼' : '▶'}</span><span class="ic">${FileIcons.iconHtml(n.label, open ? 'folderExpanded' : 'folder', ICON.folder)}</span><span class="name">${esc(n.label)}</span><span class="desc">${n.count} file${n.count === 1 ? '' : 's'}</span></div>`;
             } else {
                 const ch = n.ch;
                 const sel = st.changeSel.has(n.idx) ? ' sel' : '';
                 const ren = ch.status === 'R' && ch.oldPath ? `<span class="desc">← ${esc(ch.oldPath)}</span>` : '';
                 const desc = n.desc ? `<span class="desc">${esc(n.desc)}</span>` : '';
-                html += `<div class="tree-row${sel}" data-v="${vi}" style="padding-left:${indent}px" title="${esc(ch.path)}"><span class="tw"></span><span class="ic">${ICON.file}</span><span class="name status-${ch.status}">${esc(n.label)}</span>${ren}${desc}</div>`;
+                html += `<div class="tree-row${sel}" data-v="${vi}" style="padding-left:${indent}px" title="${esc(ch.path)}"><span class="tw"></span><span class="ic">${FileIcons.iconHtml(ch.path, 'file', ICON.file)}</span><span class="name status-${ch.status}">${esc(n.label)}</span>${ren}${desc}</div>`;
             }
         });
         box.innerHTML = html;
@@ -2404,6 +2404,10 @@
                 break;
             case 'focusSearch':
                 focusSearch();
+                break;
+            case 'fileIcons':
+                FileIcons.setTheme(m.icons);
+                renderChanges();
                 break;
             case 'busy':
                 st.busy = m.busy;

@@ -31,7 +31,9 @@ The **Git Log** tab in the bottom panel (Alt+9).
   repository). Push… and Update Project… use the repository of the selected commit or ask.
   Fetch fetches all shown repositories. The choice is saved per workspace.
 - **Changes and details** (right): the changed files of the selected commits as a tree (or flat list), the
-  full message, author, committer, merge parents and the branches that contain the commit.
+  full message, author, committer, merge parents and the branches that contain the commit. Files and folders show
+  the icons of the file icon theme (`workbench.iconTheme`), as in the Explorer; the Stash tab, the Push dialog and
+  the Paths filter use them too.
 
 - **Diff preview** (right of the changes, or below the log): the diff of the file selected in the changes tree,
   side-by-side with line numbers, word-level highlights and synchronized scrolling, or unified. Previous/Next

@@ -452,7 +452,7 @@
             const indent = 4 + n.depth * 14;
             if (n.kind === 'dir') {
                 const open = !st.collapsedDirs.has(n.path);
-                return `<div class="tree-row" data-v="${vi}" style="padding-left:${indent}px"><span class="tw">${open ? '▼' : '▶'}</span><span class="ic">${ICON.folder}</span><span class="name">${esc(n.label)}</span><span class="desc">${n.count} file${n.count === 1 ? '' : 's'}</span></div>`;
+                return `<div class="tree-row" data-v="${vi}" style="padding-left:${indent}px"><span class="tw">${open ? '▼' : '▶'}</span><span class="ic">${FileIcons.iconHtml(n.label, open ? 'folderExpanded' : 'folder', ICON.folder)}</span><span class="name">${esc(n.label)}</span><span class="desc">${n.count} file${n.count === 1 ? '' : 's'}</span></div>`;
             }
             const ch = n.ch;
             const sel = st.changeSel.has(n.idx) ? ' sel' : '';
@@ -460,7 +460,7 @@
             const ren = ch.status === 'R' && ch.oldPath ? `<span class="desc">← ${esc(ch.oldPath)}</span>` : '';
             const desc = n.desc ? `<span class="desc">${esc(n.desc)}</span>` : '';
             const tag = ch.untracked ? '<span class="desc">untracked</span>' : '';
-            return `<div class="tree-row${sel}" data-v="${vi}" style="padding-left:${indent}px" title="${esc(ch.path)}"><span class="tw"></span><span class="ic">${ICON.file}</span><span class="name status-${status}">${esc(n.label)}</span>${ren}${desc}${tag}</div>`;
+            return `<div class="tree-row${sel}" data-v="${vi}" style="padding-left:${indent}px" title="${esc(ch.path)}"><span class="tw"></span><span class="ic">${FileIcons.iconHtml(ch.path, 'file', ICON.file)}</span><span class="name status-${status}">${esc(n.label)}</span>${ren}${desc}${tag}</div>`;
         }).join('');
     }
 
@@ -563,6 +563,10 @@
     window.addEventListener('message', ev => {
         const m = ev.data;
         switch (m.type) {
+            case 'fileIcons':
+                FileIcons.setTheme(m.icons);
+                renderChanges();
+                break;
             case 'stashes': {
                 const repoChanged = m.repo !== st.repo;
                 st.repo = m.repo;

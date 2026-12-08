@@ -18,9 +18,89 @@ const mergeLib = require('./merge');
 const { StashView } = require('./stash');
 const { ConsoleView } = require('./console');
 const multi = require('./multirepo');
+const { parseJsonc, buildFileIcons } = require('./file-icons');
 
 const SCHEME = 'git4code';
 const PAGE = 1000;
+
+// ---------- file icon theme for the file trees in the webviews ----------
+
+class FileIconTheme {
+    constructor(context) {
+        this.emitter = new vscode.EventEmitter();
+        this.cache = null; // {uri, json}: the parsed theme file
+        const fire = () => this.emitter.fire();
+        context.subscriptions.push(
+            this.emitter,
+            vscode.workspace.onDidChangeConfiguration(e => {
+                if (e.affectsConfiguration('workbench.iconTheme') || e.affectsConfiguration('files.associations')) {
+                    fire();
+                }
+            }),
+            vscode.window.onDidChangeActiveColorTheme(fire),
+            vscode.extensions.onDidChange(() => {
+                this.cache = null;
+                fire();
+            }),
+        );
+    }
+
+    themes() {
+        const out = [];
+        for (const ext of vscode.extensions.all) {
+            for (const t of ((ext.packageJSON || {}).contributes || {}).iconThemes || []) {
+                if (t && t.id && t.path) {
+                    out.push({ id: t.id, ext, file: vscode.Uri.joinPath(ext.extensionUri, t.path) });
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Webview options that also let it load the icons of every installed icon theme. */
+    options(media) {
+        const roots = new Map(this.themes().map(t => [t.ext.extensionUri.toString(), t.ext.extensionUri]));
+        return { enableScripts: true, localResourceRoots: [media, ...roots.values()] };
+    }
+
+    /** Sends the icons to a webview view now (call on 'ready') and whenever the theme changes. */
+    attach(view, media) {
+        const send = () => this.send(view, media).catch(() => undefined);
+        const sub = this.emitter.event(send);
+        view.onDidDispose(() => sub.dispose());
+        return send;
+    }
+
+    async send(view, media) {
+        const id = vscode.workspace.getConfiguration('workbench').get('iconTheme');
+        const theme = id ? this.themes().find(t => t.id === id) : null;
+        if (!theme) {
+            view.webview.postMessage({ type: 'fileIcons', icons: null });
+            return;
+        }
+        const root = theme.ext.extensionUri.toString();
+        if (!(view.webview.options.localResourceRoots || []).some(u => u.toString() === root)) {
+            // installed after the view opened; widening the roots reloads the view, which then asks again
+            view.webview.options = this.options(media);
+            return;
+        }
+        if (!this.cache || this.cache.uri !== theme.file.toString()) {
+            const text = Buffer.from(await vscode.workspace.fs.readFile(theme.file)).toString('utf8');
+            this.cache = { uri: theme.file.toString(), json: parseJsonc(text) };
+        }
+        const K = vscode.ColorThemeKind;
+        const kind = { [K.Light]: 'light', [K.HighContrast]: 'hc', [K.HighContrastLight]: 'hcLight' }[vscode.window.activeColorTheme.kind] || 'dark';
+        const dir = vscode.Uri.joinPath(theme.file, '..');
+        const languages = vscode.extensions.all.flatMap(e => ((e.packageJSON || {}).contributes || {}).languages || []);
+        const icons = buildFileIcons(this.cache.json, {
+            kind,
+            resolve: p => view.webview.asWebviewUri(vscode.Uri.joinPath(dir, String(p))).toString(),
+            languages: languages.filter(l => l && l.id),
+            fileAssociations: vscode.workspace.getConfiguration('files').get('associations'),
+        });
+        view.webview.postMessage({ type: 'fileIcons', icons });
+    }
+}
 
 // ---------- read-only file contents at a revision ----------
 
@@ -236,16 +316,18 @@ class GitLogView {
     resolveWebviewView(view) {
         this.view = view;
         const media = vscode.Uri.joinPath(this.context.extensionUri, 'media');
-        view.webview.options = { enableScripts: true, localResourceRoots: [media] };
+        view.webview.options = this.fileIcons.options(media);
+        this.sendFileIcons = this.fileIcons.attach(view, media);
         const u = f => view.webview.asWebviewUri(vscode.Uri.joinPath(media, f));
         const nonce = String(Math.random()).slice(2);
         view.webview.html = `<!DOCTYPE html><html><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${view.webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; font-src ${view.webview.cspSource};">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${view.webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; font-src ${view.webview.cspSource}; img-src ${view.webview.cspSource};">
 <link rel="stylesheet" href="${u('log.css')}"><link rel="stylesheet" href="${u('push.css')}">
 <link rel="stylesheet" href="${u('filters.css')}">
 <link rel="stylesheet" href="${u('rebase.css')}"><link rel="stylesheet" href="${u('dialogs.css')}"></head><body>
 <div id="app"></div>
 <script nonce="${nonce}" src="${u('graph.js')}"></script>
+<script nonce="${nonce}" src="${u('file-icons.js')}"></script>
 <script nonce="${nonce}" src="${u('branchtree.js')}"></script>
 <script nonce="${nonce}" src="${u('graph-view.js')}"></script>
 <script nonce="${nonce}" src="${u('filters.js')}"></script>
@@ -303,6 +385,7 @@ class GitLogView {
         }
         switch (m.type) {
             case 'ready':
+                this.sendFileIcons();
                 this.updateRepos();
                 this.post({ type: 'config', config: this.uiConfig() });
                 if (this.pendingFilter) {
@@ -1617,6 +1700,7 @@ function escapeMd(s) {
 
 function activate(context) {
     const view = new GitLogView(context);
+    view.fileIcons = new FileIconTheme(context);
     context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(SCHEME, new RevisionContentProvider()));
     context.subscriptions.push(vscode.window.registerWebviewViewProvider('git4code.log', view, { webviewOptions: { retainContextWhenHidden: true } }));
     view.initGitApi().then(() => view.updateRepos()).catch(() => view.updateRepos());
@@ -1748,7 +1832,7 @@ function registerActions(context, view) {
 // "Stash" and "Console" tabs; the stash view follows the repository selected in the log
 function registerStashAndConsole(context, view) {
     const consoleView = new ConsoleView(context);
-    const stashView = new StashView(context, { getRepo: () => view.repoRoot, revUri });
+    const stashView = new StashView(context, { getRepo: () => view.repoRoot, revUri, fileIcons: view.fileIcons });
     stashView.initGitApi().catch(() => undefined);
     context.subscriptions.push(
         vscode.window.registerWebviewViewProvider('git4code.stash', stashView, { webviewOptions: { retainContextWhenHidden: true } }),

@@ -313,7 +313,7 @@
                 const r = el('div', { class: 'fx-row', style: `padding-left:${4 + depth * 16}px`, 'data-p': e.path });
                 const tw = e.dir && !showPath ? (expanded.has(e.path) ? '▾' : '▸') : '';
                 r.innerHTML = `<span class="fx-tw">${tw}</span><input type="checkbox"${selected.has(e.path) ? ' checked' : ''}>` +
-                    `<span class="fx-ic">${e.dir ? ICON.dir : ICON.file}</span><span class="fx-name">${esc(showPath ? e.path : e.name)}</span>`;
+                    `<span class="fx-ic">${e.dir ? FileIcons.iconHtml(e.path, 'folder', ICON.dir) : FileIcons.iconHtml(e.path, 'file', ICON.file)}</span><span class="fx-name">${esc(showPath ? e.path : e.name)}</span>`;
                 const cb = r.querySelector('input');
                 cb.addEventListener('change', () => {
                     if (cb.checked) {

@@ -10,7 +10,8 @@ function short(h) {
 
 class StashView {
     /**
-     * shared: { getRepo(): string|null — the repo the log shows, revUri(repoRoot, ref, path) }
+     * shared: { getRepo(): string|null — the repo the log shows, revUri(repoRoot, ref, path),
+     *           fileIcons: FileIconTheme (src/extension.js) }
      */
     constructor(context, shared) {
         this.context = context;
@@ -58,13 +59,15 @@ class StashView {
         this.view = view;
         this.ready = false;
         const media = vscode.Uri.joinPath(this.context.extensionUri, 'media');
-        view.webview.options = { enableScripts: true, localResourceRoots: [media] };
+        view.webview.options = this.shared.fileIcons.options(media);
+        this.sendFileIcons = this.shared.fileIcons.attach(view, media);
         const u = f => view.webview.asWebviewUri(vscode.Uri.joinPath(media, f));
         const nonce = String(Math.random()).slice(2);
         view.webview.html = `<!DOCTYPE html><html><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${view.webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; font-src ${view.webview.cspSource};">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${view.webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; font-src ${view.webview.cspSource}; img-src ${view.webview.cspSource};">
 <link rel="stylesheet" href="${u('log.css')}"><link rel="stylesheet" href="${u('stash.css')}"></head><body>
 <div id="app"></div>
+<script nonce="${nonce}" src="${u('file-icons.js')}"></script>
 <script nonce="${nonce}" src="${u('stash.js')}"></script>
 </body></html>`;
         view.webview.onDidReceiveMessage(m => this.onMessage(m).catch(e => this.showError(e)));
@@ -136,6 +139,7 @@ class StashView {
         switch (m.type) {
             case 'ready':
                 this.ready = true;
+                this.sendFileIcons();
                 if (this.pendingDialog) {
                     this.pendingDialog = false;
                     this.post({ type: 'openStashDialog' });

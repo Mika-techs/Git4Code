@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The file trees (Changes, Stash, Push dialog, Paths filter) show the icons of the file icon theme, as the Explorer
+  does, instead of one generic file icon.
+
 ## 0.5.5 (2026-12-07)
 
 - Branches… (Ctrl+Shift+` in the Git Log, or the branch icon in its title bar) opens a searchable popup with the

@@ -185,7 +185,7 @@
                 const slash = ch.path.lastIndexOf('/');
                 const dir = slash >= 0 ? ch.path.slice(0, slash) : '';
                 return `<div class="push-file" data-i="${i}" title="${esc(ch.path)} (double-click: Show Diff)">` +
-                    `<span class="ic">${window.git4code.ICON.file}</span><span class="name status-${esc(ch.status)}">${esc(ch.path.slice(slash + 1))}</span>` +
+                    `<span class="ic">${FileIcons.iconHtml(ch.path, 'file', window.git4code.ICON.file)}</span><span class="name status-${esc(ch.status)}">${esc(ch.path.slice(slash + 1))}</span>` +
                     `<span class="desc">${esc(dir)}</span></div>`;
             }).join('');
     }

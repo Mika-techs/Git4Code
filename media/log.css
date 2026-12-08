@@ -177,6 +177,11 @@ select.repo {
 .tree-row .tw { width: 16px; flex: none; text-align: center; color: var(--muted); font-size: 10px; }
 .tree-row .ic { width: 18px; flex: none; display: inline-flex; align-items: center; }
 .tree-row .ic svg { width: 14px; height: 14px; fill: none; stroke-width: 1.4; }
+/* file icon theme (media/file-icons.js): an image, or a font glyph in ::before */
+.fi { width: 16px; height: 16px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    background: no-repeat center / contain; line-height: 1; overflow: visible; }
+.fi::before { line-height: 1; }
+.fx-ic .fi { width: 14px; height: 14px; }
 .tree-row .name { overflow: hidden; text-overflow: ellipsis; }
 .tree-row .desc { color: var(--muted); margin-left: 8px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 .tree-row.current .name { font-weight: 600; }
