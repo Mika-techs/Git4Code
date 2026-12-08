@@ -107,6 +107,11 @@
                 "category": "Git4Code"
             },
             {
+                "command": "git4code.editSource",
+                "title": "Edit Source",
+                "category": "Git4Code"
+            },
+            {
                 "command": "git4code.annotate",
                 "title": "Annotate with Git Blame",
                 "category": "Git4Code"
@@ -361,6 +366,11 @@
             ],
             "editor/context": [
                 {
+                    "command": "git4code.editSource",
+                    "when": "resourceScheme == git4code",
+                    "group": "navigation@0"
+                },
+                {
                     "command": "git4code.fileHistory",
                     "when": "resourceScheme == file",
                     "group": "7_git@1"
@@ -382,6 +392,11 @@
                 }
             ],
             "editor/title/context": [
+                {
+                    "command": "git4code.editSource",
+                    "when": "resourceScheme == git4code",
+                    "group": "1_open@0"
+                },
                 {
                     "command": "git4code.fileHistory",
                     "when": "resourceScheme == file",
@@ -422,6 +437,10 @@
             ],
             "commandPalette": [
                 {
+                    "command": "git4code.editSource",
+                    "when": "resourceScheme == git4code"
+                },
+                {
                     "command": "git4code.annotateShowInLog",
                     "when": "false"
                 },
@@ -460,6 +479,11 @@
             ]
         },
         "keybindings": [
+            {
+                "command": "git4code.editSource",
+                "key": "f4",
+                "when": "editorTextFocus && resourceScheme == git4code"
+            },
             {
                 "command": "git4code.show",
                 "key": "alt+9"

@@ -107,4 +107,37 @@ async function getFromRevision(cwd, changes) {
     return res;
 }
 
-module.exports = { stripPatches, followRenamesOnly, isFilePath, resolveFollow, getFromRevision };
+/**
+ * Maps a 1-based line of a file's old version to the matching line of the new version, using the hunk
+ * headers of a `git diff -U0` between them. A line inside a changed hunk maps to the same offset in the
+ * replacement (or to the line after a deletion), so the cursor lands near the code it was on.
+ */
+function mapLine(diff, line) {
+    const HUNK = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm;
+    let offset = 0;
+    let m;
+    while ((m = HUNK.exec(diff))) {
+        const a = +m[1], b = m[2] === undefined ? 1 : +m[2];
+        const c = +m[3], d = m[4] === undefined ? 1 : +m[4];
+        // with a count of 0 the start is the line before the hunk
+        const nextOld = b === 0 ? a + 1 : a + b;
+        const nextNew = d === 0 ? c + 1 : c + d;
+        if (b === 0 ? line <= a : line < a) {
+            break;
+        }
+        if (line < nextOld) {
+            return d === 0 ? nextNew : c + Math.min(line - a, d - 1);
+        }
+        offset = nextNew - nextOld;
+    }
+    return Math.max(1, line + offset);
+}
+
+/** The line of the working tree file that matches `line` of the file at `ref` (same path). */
+async function workingLine(cwd, ref, rel, line) {
+    const git = require('./git');
+    const diff = await git.run(cwd, ['diff', '--no-color', '--no-ext-diff', '-U0', ref, '--', rel]);
+    return mapLine(diff, line);
+}
+
+module.exports = { stripPatches, followRenamesOnly, isFilePath, resolveFollow, getFromRevision, mapLine, workingLine };

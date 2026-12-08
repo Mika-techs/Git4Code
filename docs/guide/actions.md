@@ -20,6 +20,15 @@ Files: Show Diff, Show Diff for Selected Files, Compare with Local, Compare Befo
 Open Repository Version, Revert Selected Changes, Cherry-Pick Selected Changes, Get from Revision, Show History,
 Copy Path.
 
+**Edit Source** (F4, or the editor and tab menus) in a read-only revision or a diff side opened from git4code opens
+the working tree file at the line matching the cursor; lines added or removed since that revision are taken into
+account. The IntelliJ IDEA Keybindings extension binds F4 in every editor and diff editor, and its bindings take
+precedence over git4code's, so with it add this to your `keybindings.json`:
+
+```json
+{ "key": "f4", "command": "git4code.editSource", "when": "editorTextFocus && resourceScheme == git4code" }
+```
+
 Toolbar: Refresh (F5), Fetch, Update Project… (Ctrl+T), Push… (Ctrl+Shift+K), show/hide panes, view options
 (highlight my commits, grey out commits not in the current branch, merge commits in italics, columns, show long edges,
 compact labels, Update Project Options…).

@@ -159,3 +159,28 @@ test('get from revision writes the version after the change, or deletes it', asy
     const again = await history.getFromRevision(r.dir, changes.filter(c => !c.after));
     assert.deepStrictEqual(again.map(x => x.action), ['none']);
 });
+
+test('mapLine moves a line past inserted, deleted and changed hunks', () => {
+    const diff = [
+        '@@ -2,0 +3,2 @@', // two lines inserted after old line 2
+        '@@ -5,2 +6,0 @@', // old lines 5-6 deleted
+        '@@ -9,3 +9,1 @@', // old lines 9-11 replaced by one line
+    ].join('\n');
+    assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(l => history.mapLine(diff, l)),
+        [1, 2, 5, 6, 7, 7, 7, 8, 9, 9, 9, 10]);
+    assert.strictEqual(history.mapLine('', 7), 7);
+    assert.strictEqual(history.mapLine('@@ -1 +1,3 @@', 1), 1);
+    assert.strictEqual(history.mapLine('@@ -1 +1,3 @@', 2), 4);
+});
+
+test('workingLine maps a line of an older revision to the working tree file', async () => {
+    const { dir, write, commit } = repo();
+    write('a.txt', 'one\ntwo\nthree\nfour\n');
+    const first = commit('first');
+    write('a.txt', 'zero\none\ntwo\nthree-changed\nfour\n');
+    commit('second');
+    write('a.txt', 'header\nzero\none\ntwo\nthree-changed\nfour\n'); // uncommitted
+    assert.strictEqual(await history.workingLine(dir, first, 'a.txt', 2), 4); // two
+    assert.strictEqual(await history.workingLine(dir, first, 'a.txt', 3), 5); // three → three-changed
+    assert.strictEqual(await history.workingLine(dir, first, 'a.txt', 4), 6); // four
+});

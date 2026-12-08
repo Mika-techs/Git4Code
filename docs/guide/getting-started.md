@@ -49,6 +49,7 @@ numbers and choose **Annotate with Git Blame** (see [Annotate](annotate.md)).
 | Ctrl+Shift+K | log | Push… |
 | Ctrl+Shift+` | log | Branches… |
 | F4 | changes | open the file |
+| F4 | revision, diff side | Edit Source: open the working tree file at the matching line |
 | F7 / Shift+F7 | diff preview | next / previous difference |
 | Ctrl+Alt+Shift+A | editor | toggle the blame annotations |
 | Ctrl+Alt+Shift+G | annotated editor | show the cursor line's commit in the Git Log |

@@ -1740,9 +1740,39 @@ function activate(context) {
     };
 
 
+    // "Edit Source" (F4) in a read-only revision or a diff side: open the working tree file at the matching line.
+    // VS Code's git.openFile (what F4 is often bound to in diff editors) only knows git: and file: URIs.
+    const editSource = async uri => {
+        const ed = vscode.window.activeTextEditor;
+        const target = uri instanceof vscode.Uri ? uri : ed && ed.document.uri;
+        if (!target || target.scheme !== SCHEME) {
+            return;
+        }
+        const { repo, ref } = JSON.parse(target.query);
+        const rel = target.path.slice(1);
+        const file = path.join(repo, rel);
+        if (!fs.existsSync(file)) {
+            return vscode.window.showWarningMessage(`${rel} does not exist in the working tree.`);
+        }
+        const options = { preview: false };
+        if (ed && ed.document.uri.toString() === target.toString()) {
+            const pos = ed.selection.active;
+            const line = ref ? await history.workingLine(repo, ref, rel, pos.line + 1).catch(() => pos.line + 1) : pos.line + 1;
+            const at = new vscode.Position(line - 1, pos.character);
+            options.selection = new vscode.Range(at, at);
+        }
+        const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
+        if (options.selection) {
+            options.selection = doc.validateRange(options.selection);
+        }
+        const shown = await vscode.window.showTextDocument(doc, options);
+        shown.revealRange(shown.selection, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
+    };
+
     const annotator = new Annotator(context, view);
     const blameRepoFix = r => view.focusRepo(r.repo);
     context.subscriptions.push(
+        vscode.commands.registerCommand('git4code.editSource', editSource),
         vscode.commands.registerCommand('git4code.annotate', uri => annotator.toggle(uri && uri.uri ? uri.uri : uri)),
         vscode.commands.registerCommand('git4code.annotateClose', uri => annotator.toggle(uri && uri.uri ? uri.uri : uri)),
         vscode.commands.registerCommand('git4code.annotateShowInLog', async r => {
