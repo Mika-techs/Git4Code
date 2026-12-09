@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 0.5.8 (2026-12-09)
 
 - The diff preview colors the code like the editor does, with the language's grammar and the current color theme,
