@@ -39,7 +39,8 @@ The **Git Log** tab in the bottom panel (Alt+9).
   side-by-side with line numbers, word-level highlights and synchronized scrolling, or unified. Previous/Next
   Difference (Shift+F7/F7), Open in Editor (Ctrl+D). Hide it with the ✕ in its header or the Show Diff Preview
   toggle in the toolbar (next to Show Changes and Details); View Options also has Show Diff Preview and
-  Diff Preview: Right/Bottom.
+  Diff Preview: Right/Bottom. Code is colored like in the editor, with the language's grammar, the color theme and
+  `editor.tokenColorCustomizations`; semantic highlighting from language servers is not applied.
 
 ## Selecting commits
 

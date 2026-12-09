@@ -428,6 +428,7 @@ select.repo {
     min-height: 0;
     font-family: var(--vscode-editor-font-family, monospace);
     font-size: var(--vscode-editor-font-size, 13px);
+    color: var(--vscode-editor-foreground, inherit);
     user-select: text;
 }
 .dv-scroll { flex: 1; min-width: 0; overflow-x: scroll; overflow-y: auto; position: relative; }
@@ -457,6 +458,11 @@ select.repo {
 .dv-tx { padding-left: 6px; }
 .dv-w.ins { background: var(--dv-ins-text); }
 .dv-w.del { background: var(--dv-del-text); }
+.dv-i { font-style: italic; }
+.dv-b { font-weight: bold; }
+.dv-u { text-decoration: underline; }
+.dv-s { text-decoration: line-through; }
+.dv-u.dv-s { text-decoration: underline line-through; }
 
 /* ---------- keep the log usable in narrow panels ---------- */
 #logPane { min-width: 320px; }

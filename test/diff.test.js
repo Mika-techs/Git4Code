@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { splitLines, diffLines, diffTexts, wordDiff, wordDiffBlock } = require('../media/diff');
+const { splitLines, diffLines, diffTexts, wordDiff, wordDiffBlock, lineSegments } = require('../media/diff');
 
 // applies hunks to a and checks that the result is b, and that unchanged lines really are equal
 function check(a, b, hunks) {
@@ -154,4 +154,24 @@ test('CRLF handling', () => {
     assert.strictEqual(d.eolA, 'lf');
     assert.strictEqual(d.eolB, 'crlf');
     assert.deepStrictEqual(diffTexts('a\r\nb\r\n', 'a\r\nc\r\n').hunks, [{ aStart: 1, aEnd: 2, bStart: 1, bEnd: 2 }]);
+});
+
+test('lineSegments lays syntax tokens over changed ranges', () => {
+    // "int n = 42;": keyword 0-3 (color 5, bold), default 3-8, number 8-10 (color 7), default 10-11
+    const toks = [0, 5, 2, 3, 1, 0, 8, 7, 0, 10, 1, 0];
+    assert.deepStrictEqual(lineSegments(11, [[4, 10]], toks), [
+        [0, 3, 5, 2, false],
+        [3, 4, 0, 0, false],
+        [4, 8, 0, 0, true],
+        [8, 10, 7, 0, true],
+        [10, 11, 0, 0, false],
+    ]);
+});
+
+test('lineSegments without tokens or ranges', () => {
+    assert.deepStrictEqual(lineSegments(5, [[1, 3]], null), [[0, 1, 0, 0, false], [1, 3, 0, 0, true], [3, 5, 0, 0, false]]);
+    assert.deepStrictEqual(lineSegments(5, null, [0, 4, 0]), [[0, 5, 4, 0, false]]);
+    assert.deepStrictEqual(lineSegments(0, null, []), []);
+    // tokens past the end of the line (the line was cut) are ignored
+    assert.deepStrictEqual(lineSegments(3, null, [0, 4, 0, 5, 6, 0]), [[0, 3, 4, 0, false]]);
 });

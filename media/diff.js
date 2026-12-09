@@ -312,7 +312,49 @@
         return r ? { a: r.a[0], b: r.b[0] } : { a: [[0, a.length]], b: [[0, b.length]] };
     }
 
-    const api = { splitLines, diffLines, diffTexts, wordDiff, wordDiffBlock };
+    /**
+     * Splits a line of the given length into pieces for rendering: syntax tokens ([start, color, fontStyle, ...]
+     * from src/highlight.js) laid over the changed ranges ([[start, end], ...]).
+     * Returns [[start, end, color, fontStyle, changed], ...]; color 0 means the default foreground.
+     */
+    function lineSegments(len, ranges, toks) {
+        const cuts = new Set([0, len]);
+        for (const [s, e] of ranges || []) {
+            cuts.add(Math.min(s, len));
+            cuts.add(Math.min(e, len));
+        }
+        for (let i = 0; toks && i < toks.length; i += 3) {
+            if (toks[i] < len) {
+                cuts.add(toks[i]);
+            }
+        }
+        const pos = [...cuts].sort((x, y) => x - y);
+        const out = [];
+        let t = 0;
+        let r = 0;
+        for (let i = 0; i + 1 < pos.length; i++) {
+            const s = pos[i];
+            while (toks && t + 3 < toks.length && toks[t + 3] <= s) {
+                t += 3;
+            }
+            while (ranges && r < ranges.length && ranges[r][1] <= s) {
+                r++;
+            }
+            const tokOn = toks && toks.length && toks[t] <= s;
+            const color = tokOn && toks[t + 1] > 1 ? toks[t + 1] : 0;
+            const style = tokOn ? toks[t + 2] : 0;
+            const changed = !!(ranges && r < ranges.length && ranges[r][0] <= s);
+            const last = out[out.length - 1];
+            if (last && last[2] === color && last[3] === style && last[4] === changed) {
+                last[1] = pos[i + 1];
+            } else {
+                out.push([s, pos[i + 1], color, style, changed]);
+            }
+        }
+        return out;
+    }
+
+    const api = { splitLines, diffLines, diffTexts, wordDiff, wordDiffBlock, lineSegments };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     } else {

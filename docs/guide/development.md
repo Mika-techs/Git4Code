@@ -21,6 +21,7 @@ The tests need Node 18 or newer and `git` on the `PATH`.
 | `src/push.js`, `src/push-view.js`, `src/branches.js`, `src/markers.js` | push, update, branch actions, ↑/↓ markers |
 | `src/actions.js`, `src/merge.js`, `src/remotes.js`, `src/patch.js` | Branches popup, Merge, Rebase, Conflicts and Manage Remotes dialogs, Apply Patch |
 | `src/blame.js` | Annotate |
+| `src/highlight.js` | syntax colors of the diff preview, with the TextMate tokenizer VS Code ships |
 | `src/stash*.js`, `src/console*.js` | the Stash and Git Console tabs |
 | `media/` | the webviews: `log.js` (the log), `graph.js` and `graph-view.js` (the commit graph), `diff.js` and `preview.js` (diff preview), `filters.js`, `branchtree.js`, `push.js`, `rebase.js`, `dialogs.js`, `stash.js`, `console.js` |
 | `test/` | `node:test` suites, one per area |

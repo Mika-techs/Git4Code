@@ -38,18 +38,42 @@
         return max;
     }
 
-    /** Line content with the changed character ranges wrapped. */
-    function lineHtml(text, ranges, cls) {
-        if (!ranges || !ranges.length) {
+    const FONT_STYLE = [[1, 'dv-i'], [2, 'dv-b'], [4, 'dv-u'], [8, 'dv-s']];
+
+    /** Line content with the syntax colors (toks) and the changed character ranges (cls 'ins' / 'del'). */
+    function lineHtml(text, ranges, cls, toks) {
+        if ((!ranges || !ranges.length) && (!toks || !toks.length)) {
             return esc(text);
         }
         let out = '';
-        let p = 0;
-        for (const [s, e] of ranges) {
-            out += esc(text.slice(p, s)) + `<span class="dv-w ${cls}">${esc(text.slice(s, e))}</span>`;
-            p = e;
+        for (const [s, e, color, style, changed] of root.LineDiff.lineSegments(text.length, ranges, toks)) {
+            const c = [];
+            if (color) {
+                c.push('dv-c' + color);
+            }
+            for (const [bit, name] of FONT_STYLE) {
+                if (style & bit) {
+                    c.push(name);
+                }
+            }
+            if (changed) {
+                c.push('dv-w', cls);
+            }
+            const t = esc(text.slice(s, e));
+            out += c.length ? `<span class="${c.join(' ')}">${t}</span>` : t;
         }
-        return out + esc(text.slice(p));
+        return out;
+    }
+
+    // one rule per color of the theme; the classes are what lineHtml puts on the tokens
+    function colorCss(colors) {
+        let css = '';
+        (colors || []).forEach((c, i) => {
+            if (i > 1 && /^#[0-9a-f]{3,8}$/i.test(c)) {
+                css += `.dv .dv-c${i}{color:${c}}`;
+            }
+        });
+        return css;
     }
 
     function create(opts) {
@@ -92,6 +116,7 @@
             hunkRows: [],
             cur: -1,          // current difference
             inline: new Map(),
+            hl: null,         // syntax tokens {a: [...], b: [...]} per line, from the 'fileHighlight' message
             scrollers: [],
             lh: 18,
             message: '',
@@ -224,6 +249,9 @@
             if (m.requestId !== st.req) {
                 return;
             }
+            if (m.type === 'fileHighlight') {
+                return onHighlight(m);
+            }
             if (m.error) {
                 return showMessage(m.error, true);
             }
@@ -237,9 +265,25 @@
             st.diff.hasA = m.before !== null;
             st.diff.hasB = m.after !== null;
             st.inline = new Map();
+            st.hl = null;
             st.rows = null;
             st.cur = st.diff.hunks.length ? 0 : -1;
             render(true);
+        }
+
+        let colorStyle = null;
+
+        function onHighlight(m) {
+            if (!st.diff) {
+                return;
+            }
+            if (!colorStyle) {
+                colorStyle = document.createElement('style');
+                document.head.appendChild(colorStyle);
+            }
+            colorStyle.textContent = colorCss(m.colors);
+            st.hl = { a: m.a || [], b: m.b || [] };
+            renderWindows(true);
         }
 
         function showMessage(text, keepHeader) {
@@ -359,7 +403,8 @@
                 const ranges = w ? (del ? w.a[row.o] : (ins ? w.b[row.o] : null)) : null;
                 const nl = row.l >= 0 ? row.l + 1 : '';
                 const nr = row.r >= 0 ? row.r + 1 : '';
-                return `<div class="dv-row ${row.k}"><span class="dv-ln"><span>${nl}</span><span>${nr}</span></span><span class="dv-tx">${lineHtml(text, ranges, del ? 'del' : 'ins')}</span></div>`;
+                const toks = st.hl && (del ? st.hl.a[row.l] : (row.r >= 0 ? st.hl.b[row.r] : null));
+                return `<div class="dv-row ${row.k}"><span class="dv-ln"><span>${nl}</span><span>${nr}</span></span><span class="dv-tx">${lineHtml(text, ranges, del ? 'del' : 'ins', toks)}</span></div>`;
             }
             const idx = side === 'a' ? row.l : row.r;
             if (idx < 0) {
@@ -375,7 +420,8 @@
                     ranges = w ? (side === 'a' ? w.a : w.b)[idx - (side === 'a' ? d.hunks[row.h].aStart : d.hunks[row.h].bStart)] : null;
                 }
             }
-            return `<div class="dv-row ${cls}"><span class="dv-ln">${idx + 1}</span><span class="dv-tx">${lineHtml(lines[idx], ranges, cls)}</span></div>`;
+            const toks = st.hl && (side === 'a' ? st.hl.a : st.hl.b)[idx];
+            return `<div class="dv-row ${cls}"><span class="dv-ln">${idx + 1}</span><span class="dv-tx">${lineHtml(lines[idx], ranges, cls, toks)}</span></div>`;
         }
 
         // ---------- rendering ----------

@@ -2351,6 +2351,7 @@
                 break;
             }
             case 'fileDiff':
+            case 'fileHighlight':
                 if (preview) {
                     preview.onMessage(m);
                 }

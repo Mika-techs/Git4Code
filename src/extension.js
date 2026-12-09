@@ -19,6 +19,7 @@ const { StashView } = require('./stash');
 const { ConsoleView } = require('./console');
 const multi = require('./multirepo');
 const { parseJsonc, buildFileIcons } = require('./file-icons');
+const highlight = require('./highlight');
 
 const SCHEME = 'git4code';
 const PAGE = 1000;
@@ -99,6 +100,101 @@ class FileIconTheme {
             fileAssociations: vscode.workspace.getConfiguration('files').get('associations'),
         });
         view.webview.postMessage({ type: 'fileIcons', icons });
+    }
+}
+
+// ---------- syntax highlighting of the diff preview ----------
+
+class SyntaxColors {
+    constructor(context) {
+        this.emitter = new vscode.EventEmitter();
+        this.highlighter = null;
+        this.theme = null; // {id, key, rules}
+        const reset = () => {
+            this.highlighter = null;
+            this.theme = null;
+            this.emitter.fire();
+        };
+        context.subscriptions.push(
+            this.emitter,
+            vscode.workspace.onDidChangeConfiguration(e => {
+                if (['workbench.colorTheme', 'workbench.preferredDarkColorTheme', 'workbench.preferredLightColorTheme',
+                    'workbench.preferredHighContrastColorTheme', 'workbench.preferredHighContrastLightColorTheme',
+                    'window.autoDetectColorScheme', 'editor.tokenColorCustomizations', 'files.associations']
+                    .some(k => e.affectsConfiguration(k))) {
+                    reset();
+                }
+            }),
+            vscode.window.onDidChangeActiveColorTheme(reset),
+            vscode.extensions.onDidChange(reset),
+        );
+    }
+
+    contributions(key) {
+        return vscode.extensions.all.flatMap(ext => (((ext.packageJSON || {}).contributes || {})[key] || [])
+            .filter(c => c && typeof c === 'object')
+            .map(c => ({ c, ext })));
+    }
+
+    themeId() {
+        const wb = vscode.workspace.getConfiguration('workbench');
+        if (vscode.workspace.getConfiguration('window').get('autoDetectColorScheme')) {
+            const K = vscode.ColorThemeKind;
+            const pref = {
+                [K.Light]: 'preferredLightColorTheme',
+                [K.Dark]: 'preferredDarkColorTheme',
+                [K.HighContrast]: 'preferredHighContrastColorTheme',
+                [K.HighContrastLight]: 'preferredHighContrastLightColorTheme',
+            }[vscode.window.activeColorTheme.kind];
+            if (pref && wb.get(pref)) {
+                return wb.get(pref);
+            }
+        }
+        return wb.get('colorTheme');
+    }
+
+    async loadTheme(engine) {
+        const id = this.themeId();
+        if (this.theme && this.theme.id === id) {
+            return this.theme;
+        }
+        const found = this.contributions('themes').find(({ c }) => c.path && (c.id || c.label) === id);
+        if (!found) {
+            return null;
+        }
+        const file = vscode.Uri.joinPath(found.ext.extensionUri, found.c.path).fsPath;
+        const theme = await highlight.loadTheme(file, f => fs.promises.readFile(f, 'utf8'),
+            text => engine.tm.parseRawGrammar(text, 'theme.plist'));
+        const custom = vscode.workspace.getConfiguration('editor').get('tokenColorCustomizations');
+        const rules = highlight.themeRules(theme, id, custom);
+        this.theme = { id, key: id + '\n' + JSON.stringify(custom || {}), rules };
+        return this.theme;
+    }
+
+    /**
+     * Tokens of both sides of a file for the diff preview, or null when the file has no grammar or the tokenizer
+     * of VS Code cannot be loaded.
+     */
+    async tokenize(filePath, before, after, cancelled) {
+        const engine = await highlight.loadEngine(vscode.env.appRoot);
+        if (!engine) {
+            return null;
+        }
+        if (!this.highlighter) {
+            const grammars = this.contributions('grammars').filter(({ c }) => c.path).map(({ c, ext }) =>
+                Object.assign({}, c, { path: vscode.Uri.joinPath(ext.extensionUri, c.path).fsPath }));
+            this.highlighter = new highlight.Highlighter(engine, grammars);
+        }
+        const text = after !== null ? after : before;
+        const firstLine = text ? text.slice(0, 200).split('\n')[0] : '';
+        const languages = this.contributions('languages').map(({ c }) => c);
+        const lang = highlight.languageForPath(filePath, languages, vscode.workspace.getConfiguration('files').get('associations'), firstLine);
+        const scope = lang && this.highlighter.scopeFor(lang);
+        const theme = scope && await this.loadTheme(engine);
+        if (!theme) {
+            return null;
+        }
+        return this.highlighter.tokenize([before, after], scope, theme, { cancelled });
     }
 }
 
@@ -725,6 +821,25 @@ class GitLogView {
             res.error = e && e.message ? e.message : String(e);
         }
         this.post(res);
+        this.lastDiff = res.error || res.tooLarge || res.binary ? null : { change, res };
+        this.highlightDiff();
+    }
+
+    // syntax colors for the diff preview follow the file contents, so the plain diff shows without waiting
+    async highlightDiff() {
+        const last = this.lastDiff;
+        if (!last || !this.syntax) {
+            return;
+        }
+        const stale = () => this.lastDiff !== last;
+        try {
+            const r = await this.syntax.tokenize(last.change.path, last.res.before, last.res.after, stale);
+            if (r && !stale()) {
+                this.post({ type: 'fileHighlight', requestId: last.res.requestId, colors: r.colors, a: r.sides[0], b: r.sides[1] });
+            }
+        } catch (e) {
+            // the preview stays plain
+        }
     }
 
     async openAllDiffs(changes, title) {
@@ -1701,6 +1816,8 @@ function escapeMd(s) {
 function activate(context) {
     const view = new GitLogView(context);
     view.fileIcons = new FileIconTheme(context);
+    view.syntax = new SyntaxColors(context);
+    context.subscriptions.push(view.syntax.emitter.event(() => view.highlightDiff()));
     context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(SCHEME, new RevisionContentProvider()));
     context.subscriptions.push(vscode.window.registerWebviewViewProvider('git4code.log', view, { webviewOptions: { retainContextWhenHidden: true } }));
     view.initGitApi().then(() => view.updateRepos()).catch(() => view.updateRepos());

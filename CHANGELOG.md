@@ -7,6 +7,8 @@
 - Edit Source (F4, or the editor and tab menus) in a read-only revision or diff side opened from the Git Log opens the
   working tree file at the matching line. F4 used to do nothing there, since VS Code's Jump to Source only knows its
   own git tabs.
+- The diff preview colors the code like the editor does, with the language's grammar and the current color theme,
+  instead of showing plain text.
 
 ## 0.5.6 (2026-12-08)
 
