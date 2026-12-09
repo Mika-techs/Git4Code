@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.7 (2026-12-09)
 
 - Edit Source (F4, or the editor and tab menus) in a read-only revision or diff side opened from the Git Log opens the
   working tree file at the matching line. F4 used to do nothing there, since VS Code's Jump to Source only knows its
