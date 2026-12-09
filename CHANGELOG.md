@@ -2,13 +2,14 @@
 
 ## Unreleased
 
+- Edit Source (F4, or the editor and tab menus) in a read-only revision or diff side opened from the Git Log opens the
+  working tree file at the matching line. F4 used to do nothing there, since VS Code's Jump to Source only knows its
+  own git tabs.
+
 ## 0.5.6 (2026-12-08)
 
 - The file trees (Changes, Stash, Push dialog, Paths filter) show the icons of the file icon theme, as the Explorer
   does, instead of one generic file icon.
-- Edit Source (F4, or the editor and tab menus) in a read-only revision or diff side opened from the Git Log opens the
-  working tree file at the matching line. F4 used to do nothing there, since VS Code's Jump to Source only knows its
-  own git tabs.
 
 ## 0.5.5 (2026-12-07)
 
